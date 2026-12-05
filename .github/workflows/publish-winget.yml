@@ -60,6 +60,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:WINGET_CREATE_GITHUB_TOKEN)) {
+            throw 'Set the WINGET_TOKEN Actions secret in the stores environment before submitting to winget.'
+          }
           $tool = Join-Path $env:RUNNER_TEMP 'wingetcreate.exe'
           Invoke-WebRequest $env:WINGETCREATE_URL -OutFile $tool
           if ((Get-FileHash $tool -Algorithm SHA256).Hash -ne $env:WINGETCREATE_SHA256) { throw 'wingetcreate download hash mismatch' }
