@@ -154,6 +154,20 @@ public partial class MainWindow
 		}
 	}
 
+	private void btnLogsFolder_Click(object sender, RoutedEventArgs e)
+	{
+		try
+		{
+			string dir = Path.Combine(SettingsStore.DataDirectory, "logs");
+			Directory.CreateDirectory(dir);
+			Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
+		}
+		catch (Exception ex)
+		{
+			AppLog.Error(ex, "Failed to open logs folder");
+		}
+	}
+
 	private void btnPhotoFolder_Click(object sender, RoutedEventArgs e)
 	{
 		var dialog = new OpenFolderDialog { Title = "Choose a folder with photos" };

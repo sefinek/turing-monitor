@@ -43,13 +43,13 @@ public sealed class DashboardRenderer : IDisposable
 	private readonly Font _dateFont = new("Segoe UI", 30f, FontStyle.Regular, GraphicsUnit.Pixel);
 	private readonly Font _labelFont = new("Segoe UI Semibold", 18f, FontStyle.Bold, GraphicsUnit.Pixel);
 	private readonly StringFormat _labelFormat = new() { FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.EllipsisCharacter };
+	private readonly Font _largeStyleValueFont = new("Segoe UI Semibold", 17f, FontStyle.Regular, GraphicsUnit.Pixel);
 	private readonly GraphicsPath _path = new();
 
 	private readonly Font _percentFont = new("Segoe UI", 28f, FontStyle.Bold, GraphicsUnit.Pixel);
-	private readonly Font _largeStyleValueFont = new("Segoe UI Semibold", 17f, FontStyle.Regular, GraphicsUnit.Pixel);
+	private readonly SolidBrush _segmentBrush = new(Color.White);
 	private readonly Font _tileDetailFont = new("Segoe UI Semibold", 16f, FontStyle.Bold, GraphicsUnit.Pixel);
 	private readonly Font _tileValueFont = new("Segoe UI", 40f, FontStyle.Bold, GraphicsUnit.Pixel);
-	private readonly SolidBrush _segmentBrush = new(Color.White);
 	private readonly Font _titleFont = new("Segoe UI", 30f, FontStyle.Bold, GraphicsUnit.Pixel);
 	private readonly Font _valueFont = new("Segoe UI", 15f, FontStyle.Regular, GraphicsUnit.Pixel);
 

@@ -16,11 +16,11 @@ public sealed class PhotoSceneRenderer : IDisposable
 	private readonly Graphics _graphics;
 	private readonly int _height;
 	private readonly int _width;
+	private int _captionIndex;
 
 	// The part of the screen reserved for text: a side panel next to upright photos, otherwise the bottom.
 	private Rectangle _panel;
 	private bool _split;
-	private int _captionIndex;
 
 	public PhotoSceneRenderer(int width, int height)
 	{
@@ -51,7 +51,7 @@ public sealed class PhotoSceneRenderer : IDisposable
 		using var photo = new Bitmap(path);
 		ApplyExifRotation(photo);
 
-		using Graphics g = Graphics.FromImage(_background);
+		using var g = Graphics.FromImage(_background);
 		g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 		g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
@@ -63,7 +63,7 @@ public sealed class PhotoSceneRenderer : IDisposable
 		{
 			// A blurred copy fills the background, so an upright photo does not have to be cropped to a strip.
 			using var tiny = new Bitmap(24, 16);
-			using (Graphics small = Graphics.FromImage(tiny))
+			using (var small = Graphics.FromImage(tiny))
 				DrawCover(small, photo, new Rectangle(0, 0, tiny.Width, tiny.Height));
 			DrawCover(g, tiny, new Rectangle(0, 0, _width, _height));
 			using (var shade = new SolidBrush(Color.FromArgb(120, 0, 0, 0)))
@@ -147,7 +147,7 @@ public sealed class PhotoSceneRenderer : IDisposable
 		float fontSize = 17f;
 		while (fontSize > 13f)
 		{
-			using var probe = BubbleFont(fontSize);
+			using Font probe = BubbleFont(fontSize);
 			if (_graphics.MeasureString(text, probe, maxW).Height <= maxH)
 				break;
 			fontSize -= 2f;

@@ -10,9 +10,9 @@ public sealed class HardwareMonitor : IDisposable
 	private readonly Computer _computer;
 	private readonly IHardware? _cpu;
 	private readonly int _cpuBaseMhz;
-	private PerformanceCounter? _cpuPerfCounter;
 	private readonly IHardware? _gpu;
 	private readonly UpdateVisitor _visitor = new();
+	private PerformanceCounter? _cpuPerfCounter;
 
 	public HardwareMonitor(int cpuBaseMhz)
 	{

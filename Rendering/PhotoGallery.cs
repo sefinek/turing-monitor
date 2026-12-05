@@ -9,9 +9,9 @@ namespace TuringMonitor.Rendering;
 public sealed class PhotoGallery
 {
 	private static readonly string[] Extensions = { ".jpg", ".jpeg", ".png", ".bmp" };
+	private readonly Queue<string> _bag = new();
 
 	private readonly List<string> _files = new();
-	private readonly Queue<string> _bag = new();
 
 	public PhotoGallery(string folder)
 	{

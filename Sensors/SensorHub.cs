@@ -24,10 +24,10 @@ public sealed class SensorHub : IDisposable
 	private readonly string _systemDriveRoot;
 
 	private List<NetworkInterface> _cachedInterfaces = new();
+	private bool _diskFailureLogged;
 
 	private bool _hasCpuBaseline;
 	private bool _hasNetBaseline;
-	private bool _diskFailureLogged;
 	private DateTime _interfacesNextRefresh;
 	private string? _netInterfaceId;
 

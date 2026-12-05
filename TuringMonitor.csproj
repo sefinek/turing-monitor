@@ -25,6 +25,7 @@
 	<ItemGroup>
 		<PackageReference Include="LibreHardwareMonitorLib" />
 		<PackageReference Include="NLog" />
+		<PackageReference Include="NuGet.Versioning" />
 		<PackageReference Include="System.IO.Ports" />
 		<PackageReference Include="System.Management" />
 		<PackageReference Include="YamlDotNet" />
