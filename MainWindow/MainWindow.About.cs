@@ -96,6 +96,8 @@ public partial class MainWindow
 		}
 
 		_updateInfo = update;
+		lnkUpdateRelease.Tag = update?.ReleaseUrl;
+		lblUpdateRelease.Visibility = update is null ? Visibility.Collapsed : Visibility.Visible;
 		if (update is null)
 		{
 			lblUpdateStatus.Text = "No updates available.";
@@ -105,7 +107,7 @@ public partial class MainWindow
 			return;
 		}
 
-		lblUpdateStatus.Text = $"Version {update.LatestVersion} is available - click the version label at the top.";
+		lblUpdateStatus.Text = $"Version {update.LatestVersion} is available.";
 		lblVersion.Text = $"Update available: {update.CurrentVersion} → {update.LatestVersion}";
 		lblVersion.Foreground = (Brush)FindResource("AccentBrush");
 		lblVersion.ToolTip = "Open release page";

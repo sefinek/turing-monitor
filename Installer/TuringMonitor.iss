@@ -9,6 +9,8 @@
 #define AutostartName "TuringMonitor"
 #define RunKey "Software\Microsoft\Windows\CurrentVersion\Run"
 
+#include "dependencies\CodeDependencies.iss"
+
 [Setup]
 AppId={{{#AppGuid}}
 AppMutex={#AppMutexName}
@@ -31,6 +33,11 @@ LicenseFile={#RepoRoot}\LICENSE
 ArchitecturesAllowed={#Architecture}
 ArchitecturesInstallIn64BitMode={#Architecture}
 SetupArchitecture=x64
+#if Architecture == "arm64"
+MinVersion=10.0.22000
+#else
+MinVersion=10.0.19041
+#endif
 ; Program Files on purpose: the app can register itself to start elevated, so its files must not be writable without administrator rights.
 PrivilegesRequired=admin
 DisableProgramGroupPage=yes
@@ -170,6 +177,12 @@ begin
 
   HadDesktopShortcut := FileExists(ExpandConstant('{autodesktop}\{#AppName}.lnk'));
   HadStartMenuShortcut := FileExists(ExpandConstant('{autoprograms}\{#AppName}.lnk'));
+
+#if Architecture == "x64compatible"
+  // The x64 build needs the x64 runtime even when it runs on ARM64.
+  Dependency_ForceX64 := True;
+#endif
+  Dependency_AddDotNet110Desktop;
   Result := True;
 end;
 

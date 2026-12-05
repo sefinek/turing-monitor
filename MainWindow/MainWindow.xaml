@@ -246,7 +246,7 @@
 											          Tag="Retries every 5 seconds until it is found or you press Stop." />
 											<CheckBox x:Name="chkCheckForUpdates" Style="{StaticResource ToggleSwitch}"
 											          Content="Check for updates"
-										          Tag="When an update is available, click the notice in the title bar to open the release page." />
+										          Tag="When an update is available, you can open the release page from About." />
 										</StackPanel>
 									</Border>
 								</StackPanel>
@@ -467,6 +467,9 @@
 												<TextBlock x:Name="lblAboutName" FontWeight="Bold" />
 												<TextBlock x:Name="lblUpdateStatus" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}"
 												           TextWrapping="Wrap" />
+											<TextBlock x:Name="lblUpdateRelease" Visibility="Collapsed" FontSize="{StaticResource SecondaryFontSize}">
+												<Hyperlink x:Name="lnkUpdateRelease" Style="{StaticResource LinkText}" Click="lnkExternal_Click">View release</Hyperlink>
+											</TextBlock>
 											</StackPanel>
 										</DockPanel>
 									</Border>

@@ -23,6 +23,7 @@ Installers:
   InstallerUrl: https://github.com/sefinek/turing-monitor/releases/download/v__VERSION__/TuringMonitor-__VERSION__-win-x64-setup.exe
   InstallerSha256: __SHA256_X64__
 - Architecture: arm64
+  MinimumOSVersion: 10.0.22000.0
   InstallerUrl: https://github.com/sefinek/turing-monitor/releases/download/v__VERSION__/TuringMonitor-__VERSION__-win-arm64-setup.exe
   InstallerSha256: __SHA256_ARM64__
 ManifestType: installer

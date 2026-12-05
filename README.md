@@ -13,11 +13,11 @@ Displays CPU/GPU load, RAM, disk, network and clock - either in the built-in das
 
 ## Download
 Check GitHub Releases: https://github.com/sefinek/turing-monitor/releases  
-Pick `win-x64` for regular PCs or `win-arm64` for Windows on ARM (untested).  
-The `setup.exe` installer is the easiest choice: it installs the app into Program Files (administrator rights required) and needs the .NET 11 Desktop Runtime.  
-For a portable copy, take a ZIP. Choose the `standalone` one if you do not have .NET 11 installed (it offers broader compatibility), otherwise the standard version is enough.
+Pick `win-x64` for x64 PCs or `win-arm64` for Windows on ARM. ARM64 builds are untested.
 
-You can also install it with winget:
+The `setup.exe` installer requires administrator rights and installs to Program Files by default. It downloads and installs the .NET 11 Desktop Runtime if needed. For a portable copy, use the standard ZIP if you already have the runtime or the `standalone` ZIP to get a bundled copy.
+
+Once the package is available in winget, use this command.
 ```
 winget install Sefinek.TuringMonitor
 ```
@@ -33,8 +33,8 @@ winget install Sefinek.TuringMonitor
 - **Update checking** - optional, queries this repository's GitHub Releases on startup.
 
 ## Requirements
-- Windows 10 1903+ / Windows 11 (x64 or ARM64)
-- .NET 11 Desktop Runtime (not needed with the `standalone` ZIP, which bundles it; winget installs it automatically)
+- Windows build 19041 (Windows 10 version 2004) or newer. The ARM64 installer requires Windows 11 (build 22000 or newer).
+- .NET 11 Desktop Runtime. The installer and winget install it if needed, and the `standalone` ZIP bundles it. See the [.NET 11 supported OS versions](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md) for Microsoft's runtime support policy.
 - A **Turing Smart Screen 3.5" (Rev A)** connected via USB
 - Running as **administrator** is required for CPU temperature readings to work (a limitation of the LibreHardwareMonitor driver) - without elevated rights the application works normally, but this one value stays unavailable. Settings has a "Run as administrator" autostart option that registers a scheduled task to launch the app elevated at logon, so you don't need to click through a UAC prompt every time.
 
