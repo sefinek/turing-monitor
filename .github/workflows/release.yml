@@ -88,7 +88,6 @@ jobs:
             foreach ($flavor in @{ Suffix = ''; SelfContained = 'false' }, @{ Suffix = '-standalone'; SelfContained = 'true' }) {
               $output = "publish/$rid$($flavor.Suffix)"
               dotnet publish TuringMonitor.csproj -c Release -r $rid --self-contained $flavor.SelfContained -o $output
-              Copy-Item README.md, LICENSE $output
               7z a -tzip "artifacts/TuringMonitor-$env:VERSION-$rid$($flavor.Suffix).zip" "./$output/*"
             }
 
