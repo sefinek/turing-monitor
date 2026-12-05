@@ -45,6 +45,20 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      - name: Read the release notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./.github/scripts/Get-ReleaseNotes.ps1 -Version $env:VERSION | Set-Content "$env:RUNNER_TEMP\release-notes.md" -Encoding utf8NoBOM
+
+      - name: Upload the release notes
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: ${{ runner.temp }}/release-notes.md
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -104,6 +118,11 @@ jobs:
           name: packages
           path: packages
 
+      - name: Download the release notes
+        uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+
       - name: Create draft release
         shell: bash
         env:
@@ -115,4 +134,4 @@ jobs:
             echo "::error::a release for $TAG already exists - publish or delete it first"
             exit 1
           fi
-          gh release create "$TAG" packages/TuringMonitor-*.zip --draft --target "$GITHUB_SHA" --title "$TAG" --generate-notes --notes "Choose the \`standalone\` version if you do not have the .NET 11 Desktop Runtime installed. In most cases the standard version is recommended."
+          gh release create "$TAG" packages/TuringMonitor-*.zip --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --generate-notes
