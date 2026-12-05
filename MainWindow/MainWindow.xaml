@@ -5,7 +5,8 @@
         Title="Turing Monitor" Icon="/app.ico" Height="790" Width="1300" MinHeight="600" MinWidth="1000"
         WindowStartupLocation="CenterScreen" WindowStyle="None"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
-        FontFamily="Segoe UI" TextOptions.TextFormattingMode="Display">
+        FontFamily="Segoe UI" FontSize="{StaticResource BodyFontSize}"
+        TextOptions.TextFormattingMode="Display">
 
 	<WindowChrome.WindowChrome>
 		<WindowChrome CaptionHeight="44" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0"
@@ -26,13 +27,13 @@
 				</Grid.ColumnDefinitions>
 				<StackPanel Grid.Column="0" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
 					<Image x:Name="imgTitleIcon" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality" />
-					<TextBlock Text="Turing Monitor" Margin="10,0,0,0" FontSize="13" FontWeight="SemiBold"
+					<TextBlock Text="Turing Monitor" Margin="10,0,0,0" FontWeight="SemiBold"
 					           VerticalAlignment="Center" />
-					<TextBlock x:Name="lblVersion" Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"
+					<TextBlock x:Name="lblVersion" Margin="8,0,0,0" FontSize="{StaticResource SecondaryFontSize}" VerticalAlignment="Center"
 					           Foreground="{StaticResource MutedBrush}" Cursor="Hand"
 					           WindowChrome.IsHitTestVisibleInChrome="True"
 					           MouseLeftButtonUp="lblVersion_Click" ToolTip="About" />
-					<TextBlock x:Name="lblGitHub" Margin="12,0,0,0" FontSize="12" VerticalAlignment="Center"
+					<TextBlock x:Name="lblGitHub" Margin="12,0,0,0" FontSize="{StaticResource SecondaryFontSize}" VerticalAlignment="Center"
 					           Foreground="{StaticResource MutedBrush}" Cursor="Hand"
 					           WindowChrome.IsHitTestVisibleInChrome="True"
 					           MouseLeftButtonUp="lblGitHub_Click" ToolTip="Open the GitHub repository">
@@ -71,7 +72,7 @@
 
 				<DockPanel Grid.Column="0">
 					<StackPanel DockPanel.Dock="Top">
-						<TextBlock Text="DISPLAY PORT" Style="{StaticResource SectionLabel}" FontSize="13" />
+						<TextBlock Text="DISPLAY PORT" Style="{StaticResource SectionLabel}" />
 						<Grid Margin="0,0,0,16">
 							<Grid.ColumnDefinitions>
 								<ColumnDefinition Width="*" />
@@ -80,13 +81,13 @@
 							<ComboBox Grid.Column="0" x:Name="cmbPort" Style="{StaticResource ModernComboBox}"
 							          SelectionChanged="cmbPort_SelectionChanged" />
 							<Button Grid.Column="1" x:Name="btnRefresh" Style="{StaticResource GhostButton}"
-							        Width="80" Height="34" Margin="8,0,0,0" Content="Refresh" Click="btnRefresh_Click" />
+							        MinWidth="88" Margin="8,0,0,0" Content="Refresh" Click="btnRefresh_Click" />
 						</Grid>
 
 						<Grid>
-							<TextBlock Text="BRIGHTNESS" Style="{StaticResource SectionLabel}" FontSize="13" HorizontalAlignment="Left" />
+							<TextBlock Text="BRIGHTNESS" Style="{StaticResource SectionLabel}" HorizontalAlignment="Left" />
 							<TextBlock x:Name="lblBrightness" Text="50%" Foreground="{StaticResource TextBrush}"
-							           FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Right" />
+							           FontWeight="SemiBold" HorizontalAlignment="Right" />
 						</Grid>
 						<Slider x:Name="sldBrightness" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="100"
 						        Value="50" TickFrequency="5" IsSnapToTickEnabled="True"
@@ -100,9 +101,9 @@
 							<ColumnDefinition Width="*" />
 						</Grid.ColumnDefinitions>
 						<Button Grid.Column="0" x:Name="btnStart" Style="{StaticResource AccentButton}"
-						        Height="38" Content="Start" Click="btnStart_Click" />
+						        Content="Start" Click="btnStart_Click" />
 						<Button Grid.Column="2" x:Name="btnStop" Style="{StaticResource GhostButton}"
-						        Height="38" Content="Stop" IsEnabled="False" Click="btnStop_Click" />
+						        Content="Stop" IsEnabled="False" Click="btnStop_Click" />
 					</Grid>
 
 					<Border Margin="0,14,0,0" CornerRadius="10" Padding="10"
@@ -111,7 +112,7 @@
 						<TextBox x:Name="txtLog" IsReadOnly="True" Background="Transparent"
 						         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
 						         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
-						         FontFamily="Cascadia Mono, Consolas" FontSize="11.5" />
+						         FontFamily="Cascadia Mono, Consolas" FontSize="{StaticResource SecondaryFontSize}" />
 					</Border>
 				</DockPanel>
 
@@ -120,12 +121,12 @@
 					<DockPanel>
 						<Grid DockPanel.Dock="Top" Margin="2,0,2,14">
 							<StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-								<TextBlock Text="SCREEN PREVIEW" Style="{StaticResource SectionLabel}" FontSize="13" Margin="0" />
+								<TextBlock Text="SCREEN PREVIEW" Style="{StaticResource SectionLabel}" Margin="0" />
 							</StackPanel>
 							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
 								<Ellipse x:Name="statusDot" Width="11" Height="11" Fill="{StaticResource MutedBrush}"
 								         VerticalAlignment="Center" />
-								<TextBlock x:Name="lblConn" Text="Disconnected" Margin="8,0,0,0" FontSize="13"
+								<TextBlock x:Name="lblConn" Text="Disconnected" Margin="8,0,0,0" FontSize="{StaticResource SecondaryFontSize}"
 								           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
 							</StackPanel>
 						</Grid>
@@ -148,30 +149,30 @@
 							</StackPanel>
 						</Grid>
 
-						<Viewbox Stretch="Uniform">
-							<Border CornerRadius="10" Background="#000000" Padding="0" SnapsToDevicePixels="True"
-							        MinWidth="320" MinHeight="200">
-								<Border.Effect>
-									<DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.6" Color="#000000" />
-								</Border.Effect>
-								<Grid>
+						<Grid>
+							<Viewbox Stretch="Uniform">
+								<Border CornerRadius="10" Background="#000000" Padding="0" SnapsToDevicePixels="True"
+								        MinWidth="320" MinHeight="200">
+									<Border.Effect>
+										<DropShadowEffect BlurRadius="30" ShadowDepth="0" Opacity="0.6" Color="#000000" />
+									</Border.Effect>
 									<Image x:Name="imgPreview" Stretch="Uniform" RenderOptions.BitmapScalingMode="Fant" />
-									<StackPanel x:Name="previewHint" VerticalAlignment="Center" HorizontalAlignment="Center">
-										<TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="44"
-										           Foreground="{StaticResource BorderBrush}" HorizontalAlignment="Center" />
-										<TextBlock Text="Press Start to launch the preview"
-										           Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,12,0,0"
-										           HorizontalAlignment="Center" />
-									</StackPanel>
-								</Grid>
-							</Border>
-						</Viewbox>
+								</Border>
+							</Viewbox>
+							<StackPanel x:Name="previewHint" VerticalAlignment="Center" HorizontalAlignment="Center">
+								<TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="44"
+								           Foreground="{StaticResource BorderBrush}" HorizontalAlignment="Center" />
+								<TextBlock Text="Press Start to launch the preview" Foreground="{StaticResource MutedBrush}"
+								           FontSize="{StaticResource SecondaryFontSize}" Margin="0,12,0,0"
+								           HorizontalAlignment="Center" />
+							</StackPanel>
+						</Grid>
 					</DockPanel>
 				</Border>
 			</Grid>
 
 			<Grid x:Name="settingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910">
-				<Border Width="700" MaxHeight="610" Margin="16" HorizontalAlignment="Center"
+				<Border Width="860" MaxHeight="690" Margin="16" HorizontalAlignment="Center"
 				        CornerRadius="16" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
 				        BorderThickness="1" RenderTransformOrigin="0.5,0.5">
 					<Border.RenderTransform>
@@ -209,7 +210,7 @@
 
 						<Border Grid.RowSpan="2" Background="#11141B" CornerRadius="15,0,0,15" />
 						<TextBlock Text="Settings" Height="58" Margin="23,0,0,0" Padding="0,17,0,0" VerticalAlignment="Top"
-						           FontSize="18" FontWeight="Bold" />
+						           FontSize="{StaticResource HeadingFontSize}" FontWeight="Bold" />
 
 						<TabControl x:Name="tabSettings" Grid.ColumnSpan="2" Style="{StaticResource SettingsTabs}">
 							<TabItem Header="Startup" Style="{StaticResource SettingsTab}">
@@ -245,7 +246,7 @@
 											          Tag="Retries every 5 seconds until it is found or you press Stop." />
 											<CheckBox x:Name="chkCheckForUpdates" Style="{StaticResource ToggleSwitch}"
 											          Content="Check for updates"
-											          Tag="A newer release turns the version label into a link." />
+										          Tag="When an update is available, click the notice in the title bar to open the release page." />
 										</StackPanel>
 									</Border>
 								</StackPanel>
@@ -308,7 +309,7 @@
 										<StackPanel HorizontalAlignment="Center">
 											<TextBlock x:Name="lblTimePreview" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"
 											           TextTrimming="CharacterEllipsis" />
-											<TextBlock x:Name="lblDatePreview" FontSize="14" Foreground="{StaticResource MutedBrush}"
+											<TextBlock x:Name="lblDatePreview" FontSize="{StaticResource SecondaryFontSize}" Foreground="{StaticResource MutedBrush}"
 											           HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
 										</StackPanel>
 									</Border>
@@ -326,16 +327,16 @@
 												<StackPanel Grid.Column="0">
 													<TextBlock Text="TIME FORMAT" Style="{StaticResource SectionLabel}" />
 													<TextBox x:Name="txtTimeFormat" Style="{StaticResource ModernTextBox}"
-													         FontFamily="Cascadia Mono, Consolas" FontSize="12.5" TextChanged="dateTimeFormat_Changed" />
+													         FontFamily="Cascadia Mono, Consolas" TextChanged="dateTimeFormat_Changed" />
 												</StackPanel>
 												<StackPanel Grid.Column="2">
 													<TextBlock Text="DATE FORMAT" Style="{StaticResource SectionLabel}" />
 													<TextBox x:Name="txtDateFormat" Style="{StaticResource ModernTextBox}"
-													         FontFamily="Cascadia Mono, Consolas" FontSize="12.5" TextChanged="dateTimeFormat_Changed" />
+													         FontFamily="Cascadia Mono, Consolas" TextChanged="dateTimeFormat_Changed" />
 												</StackPanel>
 											</Grid>
 											<TextBlock Text="Examples: HH:mm · dddd, dd MMMM yyyy. Names follow the language."
-											           Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" />
+											           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" />
 										</StackPanel>
 									</Border>
 								</StackPanel>
@@ -402,10 +403,10 @@
 												</Grid.ColumnDefinitions>
 												<TextBox Grid.Column="0" x:Name="txtPhotoFolder" Style="{StaticResource ModernTextBox}" />
 												<Button Grid.Column="1" x:Name="btnPhotoFolder" Style="{StaticResource GhostButton}"
-												        Width="80" Height="34" Margin="8,0,0,0" Content="Browse" Click="btnPhotoFolder_Click" />
+												        MinWidth="88" Margin="8,0,0,0" Content="Browse" Click="btnPhotoFolder_Click" />
 											</Grid>
 											<TextBlock Text="Leave empty to show the built-in cat."
-											           Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" />
+											           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" />
 										</StackPanel>
 									</Border>
 									<TextBlock Text="SCREEN" Style="{StaticResource SectionLabel}" />
@@ -421,7 +422,7 @@
 													<ColumnDefinition Width="*" />
 													<ColumnDefinition Width="160" />
 												</Grid.ColumnDefinitions>
-												<TextBlock Text="Lock screen animation" FontSize="13" VerticalAlignment="Center" />
+												<TextBlock Text="Lock screen animation" VerticalAlignment="Center" />
 												<ComboBox Grid.Column="1" x:Name="cmbPhotoAnimation" Style="{StaticResource ModernComboBox}" />
 											</Grid>
 										</StackPanel>
@@ -438,13 +439,13 @@
 													<ColumnDefinition Width="10" />
 													<ColumnDefinition Width="*" />
 												</Grid.ColumnDefinitions>
-												<Button Grid.Column="0" Style="{StaticResource GhostButton}" Height="32" FontSize="13" Content="Edit lock screen texts"
+												<Button Grid.Column="0" Style="{StaticResource GhostButton}" Content="Edit lock screen texts"
 												        Tag="{x:Static rendering:CaptionFiles.Away}" Click="btnEditCaptions_Click" />
-												<Button Grid.Column="2" Style="{StaticResource GhostButton}" Height="32" FontSize="13" Content="Edit Offline texts"
+												<Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Edit Offline texts"
 												        Tag="{x:Static rendering:CaptionFiles.Offline}" Click="btnEditCaptions_Click" />
 											</Grid>
 											<TextBlock Text="Your texts replace the built-in ones. Same-named files in the photo folder win over both."
-											           Margin="10,0,10,8" Foreground="{StaticResource MutedBrush}" FontSize="11" TextWrapping="Wrap" />
+											           Margin="10,0,10,8" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" />
 										</StackPanel>
 									</Border>
 								</StackPanel>
@@ -460,11 +461,11 @@
 									<Border Style="{StaticResource SettingsCard}" Padding="14,12">
 										<DockPanel>
 											<Image x:Name="imgAboutIcon" DockPanel.Dock="Left" Width="40" Height="40" RenderOptions.BitmapScalingMode="HighQuality" />
-											<Button DockPanel.Dock="Right" x:Name="btnCheckUpdates" Style="{StaticResource GhostButton}" Width="140"
-											        Height="34" FontSize="13" Content="Check for updates" Click="btnCheckUpdates_Click" />
+									<Button DockPanel.Dock="Right" x:Name="btnCheckUpdates" Style="{StaticResource GhostButton}"
+									        MinWidth="156" VerticalAlignment="Center" Content="Check for updates" Click="btnCheckUpdates_Click" />
 											<StackPanel Margin="12,0,10,0" VerticalAlignment="Center">
-												<TextBlock x:Name="lblAboutName" FontSize="15" FontWeight="Bold" />
-												<TextBlock x:Name="lblUpdateStatus" Foreground="{StaticResource MutedBrush}" FontSize="13"
+												<TextBlock x:Name="lblAboutName" FontWeight="Bold" />
+												<TextBlock x:Name="lblUpdateStatus" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}"
 												           TextWrapping="Wrap" />
 											</StackPanel>
 										</DockPanel>
@@ -473,38 +474,38 @@
 									<Border Style="{StaticResource SettingsCard}" Padding="14,12">
 										<StackPanel>
 											<Grid Margin="0,0,0,8">
-												<TextBlock Text="Repository" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-												<TextBlock HorizontalAlignment="Right" FontSize="12.5">
+												<TextBlock Text="Repository" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/turing-monitor" Click="lnkExternal_Click">github.com/sefinek/turing-monitor</Hyperlink>
 												</TextBlock>
 											</Grid>
 											<Grid Margin="0,0,0,8">
-												<TextBlock Text="Releases" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-												<TextBlock HorizontalAlignment="Right" FontSize="12.5">
+												<TextBlock Text="Releases" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/turing-monitor/releases" Click="lnkExternal_Click">View all releases</Hyperlink>
 												</TextBlock>
 											</Grid>
 											<Grid Margin="0,0,0,8">
-												<TextBlock Text="Issues" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-												<TextBlock HorizontalAlignment="Right" FontSize="12.5">
+												<TextBlock Text="Issues" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/turing-monitor/issues" Click="lnkExternal_Click">View issues</Hyperlink>
 												</TextBlock>
 											</Grid>
 											<Grid Margin="0,0,0,8">
-												<TextBlock Text="Website" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-												<TextBlock HorizontalAlignment="Right" FontSize="12.5">
+												<TextBlock Text="Website" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="https://sefinek.net" Click="lnkExternal_Click">sefinek.net</Hyperlink>
 												</TextBlock>
 											</Grid>
 											<Grid Margin="0,0,0,8">
-												<TextBlock Text="Email" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-												<TextBlock HorizontalAlignment="Right" FontSize="12.5">
+												<TextBlock Text="Email" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="mailto:contact@sefinek.net" Click="lnkExternal_Click">contact@sefinek.net</Hyperlink>
 												</TextBlock>
 											</Grid>
 											<Grid>
-												<TextBlock Text="License" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-												<TextBlock HorizontalAlignment="Right" FontSize="12.5">
+												<TextBlock Text="License" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/turing-monitor/blob/main/LICENSE" Click="lnkExternal_Click">MIT</Hyperlink>
 												</TextBlock>
 											</Grid>
@@ -517,9 +518,9 @@
 												<ItemsControl.ItemTemplate>
 													<DataTemplate>
 														<DockPanel Margin="0,0,0,8">
-															<TextBlock DockPanel.Dock="Left" Text="{Binding Label}" Width="150"
-															           Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-															<TextBlock Text="{Binding Value}" FontSize="12.5" TextAlignment="Right" TextWrapping="Wrap" />
+													<TextBlock DockPanel.Dock="Left" Text="{Binding Label}" Width="195" Margin="0,0,12,0"
+													           Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+															<TextBlock Text="{Binding Value}" TextAlignment="Right" TextWrapping="Wrap" />
 														</DockPanel>
 													</DataTemplate>
 												</ItemsControl.ItemTemplate>
@@ -532,16 +533,16 @@
 													<ColumnDefinition Width="10" />
 													<ColumnDefinition Width="*" />
 												</Grid.ColumnDefinitions>
-												<Button Grid.Column="0" x:Name="btnCopyInfo" Style="{StaticResource GhostButton}" Height="32"
-												        FontSize="13" Content="Copy info" Click="btnCopyInfo_Click" />
-												<Button Grid.Column="2" Style="{StaticResource GhostButton}" Height="32" FontSize="13"
+												<Button Grid.Column="0" x:Name="btnCopyInfo" Style="{StaticResource GhostButton}"
+												        Content="Copy info" Click="btnCopyInfo_Click" />
+												<Button Grid.Column="2" Style="{StaticResource GhostButton}"
 												        Content="Data folder" Click="btnFolder_Click" />
-												<Button Grid.Column="4" Style="{StaticResource GhostButton}" Height="32" FontSize="13"
+												<Button Grid.Column="4" Style="{StaticResource GhostButton}"
 												        Content="Logs folder" Click="btnLogsFolder_Click" />
 											</Grid>
 										</StackPanel>
 									</Border>
-									<TextBlock x:Name="lblCopyright" Foreground="{StaticResource MutedBrush}" FontSize="13" HorizontalAlignment="Center"
+									<TextBlock x:Name="lblCopyright" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" HorizontalAlignment="Center"
 									           Margin="0,0,0,8" />
 								</StackPanel>
 							</TabItem>
@@ -556,9 +557,9 @@
 						<Border Grid.Row="1" Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
 						        Padding="16,12">
 							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-								<Button Style="{StaticResource GhostButton}" Width="96" Height="34" Margin="0,0,10,0"
+								<Button Style="{StaticResource GhostButton}" Width="96" Margin="0,0,10,0"
 								        Content="Cancel" IsCancel="True" Click="btnSettingsClose_Click" />
-								<Button Style="{StaticResource AccentButton}" Width="132" Height="34" Content="Save"
+								<Button Style="{StaticResource AccentButton}" Width="132" Content="Save"
 								        Click="btnSaveSettings_Click" />
 							</StackPanel>
 						</Border>
@@ -567,112 +568,118 @@
 			</Grid>
 
 			<Grid x:Name="readingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910">
-				<Border Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16"
+				<Border Width="460" Margin="20" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16"
 				        Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
 				        BorderThickness="1" Padding="20">
-					<StackPanel>
-						<Grid Margin="0,0,0,18">
-							<TextBlock Text="Live readings" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+					<DockPanel>
+						<Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+							<TextBlock Text="Live readings" FontSize="{StaticResource HeadingFontSize}" FontWeight="Bold" VerticalAlignment="Center" />
 							<Button x:Name="btnReadingsClose" Style="{StaticResource CaptionButton}" Width="34" Height="30"
 							        HorizontalAlignment="Right" Click="btnReadingsClose_Click" ToolTip="Close">
 								<TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 							</Button>
 						</Grid>
 
-						<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
-							<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource CpuAccentBrush}" VerticalAlignment="Center" />
-							<TextBlock Text="CPU" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
-							           Margin="10,0,0,0" VerticalAlignment="Center" />
-							<TextBlock x:Name="rdCpuName" Text="-" FontSize="11" Foreground="{StaticResource MutedBrush}"
-							           Margin="10,1,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-						</StackPanel>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Load" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdCpuLoad" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Clock" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdCpuClock" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,20">
-							<TextBlock Text="Temperature" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdCpuTemp" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
+						<ScrollViewer VerticalScrollBarVisibility="Auto">
+							<StackPanel>
+								<DockPanel Margin="0,0,0,9">
+									<Border DockPanel.Dock="Left" Width="4" Height="18" CornerRadius="2" Background="{StaticResource CpuAccentBrush}" VerticalAlignment="Center" />
+									<TextBlock DockPanel.Dock="Left" Text="CPU" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
+									           Margin="10,0,0,0" VerticalAlignment="Center" />
+									<TextBlock x:Name="rdCpuName" Text="-" FontSize="{StaticResource SecondaryFontSize}" Foreground="{StaticResource MutedBrush}"
+									           Margin="10,1,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+									           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+								</DockPanel>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Load" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdCpuLoad" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Clock" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdCpuClock" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,20">
+									<TextBlock Text="Temperature" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdCpuTemp" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
 
-						<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
-							<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource GpuAccentBrush}" VerticalAlignment="Center" />
-							<TextBlock Text="GPU" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
-							           Margin="10,0,0,0" VerticalAlignment="Center" />
-							<TextBlock x:Name="rdGpuName" Text="-" FontSize="11" Foreground="{StaticResource MutedBrush}"
-							           Margin="10,1,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-						</StackPanel>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Load" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdGpuLoad" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Temperature" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdGpuTemp" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,20">
-							<TextBlock Text="Memory" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdGpuMem" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
+								<DockPanel Margin="0,0,0,9">
+									<Border DockPanel.Dock="Left" Width="4" Height="18" CornerRadius="2" Background="{StaticResource GpuAccentBrush}" VerticalAlignment="Center" />
+									<TextBlock DockPanel.Dock="Left" Text="GPU" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
+									           Margin="10,0,0,0" VerticalAlignment="Center" />
+									<TextBlock x:Name="rdGpuName" Text="-" FontSize="{StaticResource SecondaryFontSize}" Foreground="{StaticResource MutedBrush}"
+									           Margin="10,1,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+									           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+								</DockPanel>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Load" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdGpuLoad" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Temperature" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdGpuTemp" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,20">
+									<TextBlock Text="Memory" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdGpuMem" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
 
-						<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
-							<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource RamAccentBrush}" VerticalAlignment="Center" />
-							<TextBlock Text="MEMORY" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
-							           Margin="10,0,0,0" VerticalAlignment="Center" />
-						</StackPanel>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Used" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdRamUsed" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Total" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdRamTotal" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,20">
-							<TextBlock Text="Usage" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdRamPct" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
+								<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+									<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource RamAccentBrush}" VerticalAlignment="Center" />
+									<TextBlock Text="MEMORY" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
+									           Margin="10,0,0,0" VerticalAlignment="Center" />
+								</StackPanel>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Used" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdRamUsed" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Total" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdRamTotal" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,20">
+									<TextBlock Text="Usage" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdRamPct" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
 
-						<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
-							<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource DiskAccentBrush}" VerticalAlignment="Center" />
-							<TextBlock Text="STORAGE" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
-							           Margin="10,0,0,0" VerticalAlignment="Center" />
-						</StackPanel>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Used" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdDiskUsed" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Total" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdDiskTotal" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,20">
-							<TextBlock Text="Usage" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdDiskPct" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
+								<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+									<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource DiskAccentBrush}" VerticalAlignment="Center" />
+									<TextBlock Text="STORAGE" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
+									           Margin="10,0,0,0" VerticalAlignment="Center" />
+								</StackPanel>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Used" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdDiskUsed" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Total" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdDiskTotal" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,20">
+									<TextBlock Text="Usage" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdDiskPct" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
 
-						<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
-							<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource NetAccentBrush}" VerticalAlignment="Center" />
-							<TextBlock Text="NETWORK" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
-							           Margin="10,0,0,0" VerticalAlignment="Center" />
-						</StackPanel>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Download" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdNetDown" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,5">
-							<TextBlock Text="Upload" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdNetUp" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-						<Grid Margin="14,0,0,0">
-							<TextBlock Text="Link speed" Foreground="{StaticResource MutedBrush}" FontSize="12.5" />
-							<TextBlock x:Name="rdNetLink" Text="-" FontSize="12.5" FontWeight="SemiBold" HorizontalAlignment="Right" />
-						</Grid>
-					</StackPanel>
+								<StackPanel Orientation="Horizontal" Margin="0,0,0,9">
+									<Border Width="4" Height="18" CornerRadius="2" Background="{StaticResource NetAccentBrush}" VerticalAlignment="Center" />
+									<TextBlock Text="NETWORK" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
+									           Margin="10,0,0,0" VerticalAlignment="Center" />
+								</StackPanel>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Download" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdNetDown" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,5">
+									<TextBlock Text="Upload" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdNetUp" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+								<Grid Margin="14,0,0,0">
+									<TextBlock Text="Link speed" Foreground="{StaticResource MutedBrush}" />
+									<TextBlock x:Name="rdNetLink" Text="-" FontWeight="SemiBold" HorizontalAlignment="Right" />
+								</Grid>
+							</StackPanel>
+						</ScrollViewer>
+					</DockPanel>
 				</Border>
 			</Grid>
 		</Grid>
