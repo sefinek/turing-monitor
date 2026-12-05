@@ -14,7 +14,7 @@ Displays CPU/GPU load, RAM, disk, network and clock - either in the built-in das
 ## Download
 Check GitHub Releases: https://github.com/sefinek/turing-monitor/releases  
 Pick `win-x64` for regular PCs or `win-arm64` for Windows on ARM (untested).  
-The `setup.exe` installer is the easiest choice: it bundles .NET and installs the app into Program Files (administrator rights required).  
+The `setup.exe` installer is the easiest choice: it installs the app into Program Files (administrator rights required) and needs the .NET 11 Desktop Runtime.  
 For a portable copy, take a ZIP. Choose the `standalone` one if you do not have .NET 11 installed (it offers broader compatibility), otherwise the standard version is enough.
 
 You can also install it with winget:
@@ -34,7 +34,7 @@ winget install Sefinek.TuringMonitor
 
 ## Requirements
 - Windows 10 1903+ / Windows 11 (x64 or ARM64)
-- .NET 11 Desktop Runtime (not needed with the `standalone` release, which bundles it)
+- .NET 11 Desktop Runtime (not needed with the `standalone` ZIP, which bundles it; winget installs it automatically)
 - A **Turing Smart Screen 3.5" (Rev A)** connected via USB
 - Running as **administrator** is required for CPU temperature readings to work (a limitation of the LibreHardwareMonitor driver) - without elevated rights the application works normally, but this one value stays unavailable. Settings has a "Run as administrator" autostart option that registers a scheduled task to launch the app elevated at logon, so you don't need to click through a UAC prompt every time.
 

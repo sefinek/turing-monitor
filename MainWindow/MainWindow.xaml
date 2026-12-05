@@ -112,7 +112,7 @@
 						<TextBox x:Name="txtLog" IsReadOnly="True" Background="Transparent"
 						         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
 						         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
-						         FontFamily="Cascadia Mono, Consolas" FontSize="{StaticResource SecondaryFontSize}" />
+						         FontFamily="Cascadia Mono, Consolas" FontSize="13" />
 					</Border>
 				</DockPanel>
 

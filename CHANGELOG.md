@@ -9,9 +9,9 @@
 5. Added builds for Windows on ARM (`win-arm64`, untested).
 6. Upgraded to .NET 11. The standard ZIP now requires the .NET 11 Desktop Runtime.
 7. Release packages now omit fonts unused by the bundled themes. See the README for instructions on using these fonts in a custom theme.
-8. Added a Windows installer that bundles the .NET runtime and installs to Program Files by default.
+8. Added a Windows installer that installs to Program Files by default. It requires the .NET 11 Desktop Runtime.
 9. Fixed several bugs and improved error logging.
 10. Prepared the app for distribution via winget.
 11. Improved text readability throughout the app.
 
-The installer is recommended. For a portable copy, choose the `standalone` ZIP if you don't have the .NET 11 Desktop Runtime installed.
+The installer is recommended and requires the .NET 11 Desktop Runtime. If you don't have it, you can use the portable `standalone` ZIP instead.

@@ -13,6 +13,9 @@ UpgradeBehavior: install
 ElevationRequirement: elevatesSelf
 ProductCode: '{C39F3E35-7E1E-4A1E-958E-1A9D2ED032A7}_is1'
 ReleaseDate: __RELEASE_DATE__
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.DotNet.DesktopRuntime.11
 InstallationMetadata:
   DefaultInstallLocation: '%ProgramFiles%\Turing Monitor'
 Installers:

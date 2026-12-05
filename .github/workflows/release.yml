@@ -93,7 +93,7 @@ jobs:
             }
 
             $architecture = if ($rid -eq 'win-arm64') { 'arm64' } else { 'x64compatible' }
-            & "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe" -q "/DAppVersion=$env:VERSION" "/DArchitecture=$architecture" "/DSourceDir=$PWD\publish\$rid-standalone" "/DRepoRoot=$PWD" "/DOutputDir=$PWD\artifacts" "/DOutputName=TuringMonitor-$env:VERSION-$rid-setup" Installer\TuringMonitor.iss
+            & "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe" -q "/DAppVersion=$env:VERSION" "/DArchitecture=$architecture" "/DSourceDir=$PWD\publish\$rid" "/DRepoRoot=$PWD" "/DOutputDir=$PWD\artifacts" "/DOutputName=TuringMonitor-$env:VERSION-$rid-setup" Installer\TuringMonitor.iss
           }
 
       - name: Check the produced files
