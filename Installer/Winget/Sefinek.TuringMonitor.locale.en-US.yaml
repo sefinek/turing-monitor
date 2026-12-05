@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: Sefinek.TuringMonitor
+PackageVersion: __VERSION__
+PackageLocale: en-US
+Publisher: Sefinek
+PublisherUrl: https://sefinek.net
+PublisherSupportUrl: https://github.com/sefinek/turing-monitor/issues
+Author: Sefinek
+PackageName: Turing Monitor
+PackageUrl: https://github.com/sefinek/turing-monitor
+License: MIT
+LicenseUrl: https://github.com/sefinek/turing-monitor/blob/main/LICENSE
+Copyright: Copyright © 2026 Sefinek
+ShortDescription: System monitor for Turing Smart Screen 3.5" (Rev A) USB displays.
+Description: |-
+  Requires a Turing Smart Screen 3.5" (Rev A) connected via USB; other hardware variants are not supported.
+  Turing Monitor displays CPU and GPU load, RAM, disk, network and clock on the screen, either in a built-in dashboard or in themes compatible with the turing-smart-screen-python project. It can also show photo screens while Windows is locked.
+Moniker: turing-monitor
+Tags:
+- dashboard
+- hardware-monitor
+- smart-screen
+- system-monitor
+- turing-smart-screen
+- usb-display
+ReleaseNotes: |-
+__RELEASE_NOTES__
+ReleaseNotesUrl: https://github.com/sefinek/turing-monitor/releases/tag/v__VERSION__
+Documentations:
+- DocumentLabel: Documentation
+  DocumentUrl: https://github.com/sefinek/turing-monitor#readme
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

@@ -9,13 +9,18 @@ Displays CPU/GPU load, RAM, disk, network and clock - either in the built-in das
 
 > [!WARNING]
 > **Tested exclusively on a 3.5" IPS "V2" screen** (CH340 chip, `VID_1A86&PID_5722`, identifier `USB35INCHIPSV2`, native resolution 320×480).
-The application implements only the **Rev A** communication protocol - other hardware variants (Rev B/C/D, WeAct A/B and other screen sizes) **are not supported**, even though `data/themes` contains ready-made themes for larger screens too (5", 8", 8.8", etc.) - those will only display correctly on a screen of the matching physical size.
+> The application implements only the **Rev A** communication protocol - other hardware variants (Rev B/C/D, WeAct A/B and other screen sizes) **are not supported**, even though `data/themes` contains ready-made themes for larger screens too (5", 8", 8.8", etc.) - those will only display correctly on a screen of the matching physical size.
 
 ## Download
 Check GitHub Releases: https://github.com/sefinek/turing-monitor/releases  
 Pick `win-x64` for regular PCs or `win-arm64` for Windows on ARM (untested).  
 The `setup.exe` installer is the easiest choice: it bundles .NET and installs the app into Program Files (administrator rights required).  
 For a portable copy, take a ZIP. Choose the `standalone` one if you do not have .NET 11 installed (it offers broader compatibility), otherwise the standard version is enough.
+
+You can also install it with winget:
+```
+winget install Sefinek.TuringMonitor
+```
 
 ## Features
 - **Dashboard** - two built-in, ready-to-use layouts with CPU, RAM, GPU, disk and network, no theme selection required. Layout 2 (default) shows disk, download and upload as large tiles, layout 1 is the compact one with a disk progress bar.

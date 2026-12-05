@@ -2,20 +2,19 @@ using System.Globalization;
 
 namespace TuringMonitor.Rendering;
 
-// Built-in speech bubbles for photo screens; the user's captions files take precedence.
 public static class CatCaptions
 {
 	private static readonly string[] AwayEn =
-		{ "Human is away. I'm in charge now.", "Did you bring snacks?", "Your chair is mine now.", "I'm guarding the PC. Sort of.", "Meow. Come back soon." };
+		{ "My human is away. I'm in charge now.", "Did you bring snacks?", "Your chair is mine now.", "I'm guarding the PC. Sort of.", "Meow. Come back soon." };
 
 	private static readonly string[] AwayPl =
 		{ "Człowieka nie ma. Teraz ja tu rządzę.", "Masz jakieś smakołyki?", "Twój fotel jest teraz mój.", "Pilnuję komputera. Tak jakby.", "Miau. Wracaj szybko." };
 
 	private static readonly string[] OfflineEn =
-		{ "The PC is asleep. So am I.", "Shift's over. Wake me for food.", "No signal, only naps." };
+		{ "The PC is asleep. So am I.", "Shift's over. Wake me for food.", "No signal. Just naps." };
 
 	private static readonly string[] OfflinePl =
-		{ "Komputer śpi. Ja też.", "Koniec zmiany. Obudź mnie na jedzenie.", "Brak sygnału, drzemka." };
+		{ "Komputer śpi. Ja też.", "Koniec zmiany. Obudź mnie, jak będzie jedzenie.", "Brak sygnału. Czas na drzemkę." };
 
 	public static string[] Away(CultureInfo culture)
 	{

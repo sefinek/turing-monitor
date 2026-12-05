@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+
+PackageIdentifier: Sefinek.TuringMonitor
+PackageVersion: __VERSION__
+MinimumOSVersion: 10.0.19041.0
+InstallerType: inno
+Scope: machine
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+UpgradeBehavior: install
+ElevationRequirement: elevatesSelf
+ProductCode: '{C39F3E35-7E1E-4A1E-958E-1A9D2ED032A7}_is1'
+ReleaseDate: __RELEASE_DATE__
+InstallationMetadata:
+  DefaultInstallLocation: '%ProgramFiles%\Turing Monitor'
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/sefinek/turing-monitor/releases/download/v__VERSION__/TuringMonitor-__VERSION__-win-x64-setup.exe
+  InstallerSha256: __SHA256_X64__
+- Architecture: arm64
+  InstallerUrl: https://github.com/sefinek/turing-monitor/releases/download/v__VERSION__/TuringMonitor-__VERSION__-win-arm64-setup.exe
+  InstallerSha256: __SHA256_ARM64__
+ManifestType: installer
+ManifestVersion: 1.28.0
