@@ -31,7 +31,7 @@ public partial class MainWindow
 			return;
 
 		_updateInfo = update;
-		lblVersion.Text = $"Nowa wersja jest dostępna! {update.CurrentVersion} → {update.LatestVersion}";
+		lblVersion.Text = $"Update available: {update.CurrentVersion} → {update.LatestVersion}";
 		lblVersion.Foreground = (Brush)FindResource("AccentBrush");
 		lblVersion.ToolTip = "Open release page";
 	}

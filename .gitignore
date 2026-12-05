@@ -1,4 +1,7 @@
-.vs
-bin
-obj
+.vs/
+bin/
+obj/
+*.user
+artifacts/
+publish/
 *.zip
