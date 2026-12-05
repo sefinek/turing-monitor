@@ -13,7 +13,7 @@ public partial class MainWindow
 	private const string RepoUrl = "https://github.com/sefinek/turing-monitor";
 
 	private UpdateInfo? _updateInfo;
-	private static string AppVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "0.0.0.0";
+	private static string AppVersion => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
 
 	private void InitializeVersion()
 	{
