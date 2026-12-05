@@ -15,7 +15,7 @@ public static class CatCaptions
 		{ "The PC is asleep. So am I.", "Shift's over. Wake me for food.", "No signal, only naps." };
 
 	private static readonly string[] OfflinePl =
-		{ "Komputer śpi. Ja też.", "Koniec zmiany. Obudź mnie na jedzenie.", "Brak sygnału, tylko drzemki." };
+		{ "Komputer śpi. Ja też.", "Koniec zmiany. Obudź mnie na jedzenie.", "Brak sygnału, drzemka." };
 
 	public static string[] Away(CultureInfo culture)
 	{
