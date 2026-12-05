@@ -13,6 +13,8 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  INNO_SETUP_URL: https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe
+  INNO_SETUP_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
 
 jobs:
   build:
@@ -64,6 +66,15 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Install Inno Setup 7
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest $env:INNO_SETUP_URL -OutFile $installer
+          if ((Get-FileHash $installer -Algorithm SHA256).Hash -ne $env:INNO_SETUP_SHA256) { throw 'Inno Setup download hash mismatch' }
+          Start-Process $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/DIR=$env:RUNNER_TEMP\InnoSetup7" -Wait
+          if (-not (Test-Path "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe")) { throw 'ISCC.exe not found after installing Inno Setup' }
+
       - name: Build packages
         shell: pwsh
         env:
@@ -80,6 +91,9 @@ jobs:
               Copy-Item README.md, LICENSE $output
               7z a -tzip "artifacts/TuringMonitor-$env:VERSION-$rid$($flavor.Suffix).zip" "./$output/*"
             }
+
+            $architecture = if ($rid -eq 'win-arm64') { 'arm64' } else { 'x64compatible' }
+            & "$env:RUNNER_TEMP\InnoSetup7\ISCC.exe" -q "/DAppVersion=$env:VERSION" "/DArchitecture=$architecture" "/DSourceDir=$PWD\publish\$rid-standalone" "/DRepoRoot=$PWD" "/DOutputDir=$PWD\artifacts" "/DOutputName=TuringMonitor-$env:VERSION-$rid-setup" Installer\TuringMonitor.iss
           }
 
       - name: Check the produced files
@@ -90,6 +104,7 @@ jobs:
           $expected = foreach ($rid in 'win-x64', 'win-arm64') {
             "TuringMonitor-$env:VERSION-$rid.zip"
             "TuringMonitor-$env:VERSION-$rid-standalone.zip"
+            "TuringMonitor-$env:VERSION-$rid-setup.exe"
           }
           $missing = $expected | Where-Object { -not (Test-Path "artifacts/$_") }
           if ($missing) { throw "Missing packages: $($missing -join ', ')" }
@@ -98,7 +113,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: packages
-          path: artifacts/TuringMonitor-*.zip
+          path: artifacts/TuringMonitor-*
           compression-level: 0
           if-no-files-found: error
           retention-days: 1
@@ -134,4 +149,4 @@ jobs:
             echo "::error::a release for $TAG already exists - publish or delete it first"
             exit 1
           fi
-          gh release create "$TAG" packages/TuringMonitor-*.zip --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --generate-notes
+          gh release create "$TAG" packages/TuringMonitor-* --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --generate-notes

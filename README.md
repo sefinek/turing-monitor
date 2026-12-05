@@ -14,7 +14,8 @@ The application implements only the **Rev A** communication protocol - other har
 ## Download
 Check GitHub Releases: https://github.com/sefinek/turing-monitor/releases  
 Pick `win-x64` for regular PCs or `win-arm64` for Windows on ARM (untested).  
-Choose the `standalone` version if you do not have .NET 11 installed (it offers broader compatibility). In most cases, the standard version is recommended.
+The `setup.exe` installer is the easiest choice: it bundles .NET and installs the app into Program Files (administrator rights required).  
+For a portable copy, take a ZIP. Choose the `standalone` one if you do not have .NET 11 installed (it offers broader compatibility), otherwise the standard version is enough.
 
 ## Features
 - **Dashboard** - two built-in, ready-to-use layouts with CPU, RAM, GPU, disk and network, no theme selection required. Layout 2 (default) shows disk, download and upload as large tiles, layout 1 is the compact one with a disk progress bar.

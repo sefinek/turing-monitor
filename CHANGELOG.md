@@ -9,6 +9,7 @@
 5. Added builds for Windows on ARM (`win-arm64`, untested).
 6. Upgraded to .NET 11. The standard package now requires the .NET 11 Desktop Runtime.
 7. Fonts that no bundled theme uses are no longer shipped. See the README if your own theme needs one.
-8. Fixed a number of bugs found in code review and improved error logging.
+8. Added a Windows installer. It includes .NET and installs into Program Files.
+9. Fixed a number of bugs found in code review and improved error logging.
 
-Choose the `standalone` version if you do not have the .NET 11 Desktop Runtime installed. In most cases the standard version is recommended.
+The installer is recommended. For a portable ZIP, choose the `standalone` version if you do not have the .NET 11 Desktop Runtime installed.
