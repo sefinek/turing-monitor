@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+1. Improved the update and install flow. Setup now waits until the previous version is fully removed, shows the progress, and records the result in its log. The language dialog is shown at every install.
+2. Release packages now include third-party licenses and notices.
+
 ## 0.2.0
 
 1. Added photo screens. While Windows is locked, the display shows a photo with a clock and a small animation. An "Offline" photo appears when you stop monitoring, exit the app, or shut down Windows. The app uses a built-in cat photo until you select a photo folder.
