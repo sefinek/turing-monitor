@@ -118,9 +118,35 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  verify:
+    name: Start the package
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      - name: Start the package
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem packages -Filter '*-win-x64-standalone.zip' | Select-Object -First 1
+          Expand-Archive $archive.FullName -DestinationPath app
+          $exe = Get-ChildItem app -Recurse -Filter 'Turing Monitor.exe' | Select-Object -First 1
+          $process = Start-Process $exe.FullName -ArgumentList '--smoke-test' -PassThru
+          if (-not $process.WaitForExit(240000)) { $process.Kill(); throw 'Smoke test timed out' }
+          if ($process.ExitCode -ne 0) {
+            Get-Content (Join-Path $env:APPDATA 'TuringMonitor\logs\current.log') -ErrorAction SilentlyContinue
+            throw "Smoke test exited with $($process.ExitCode)"
+          }
+
   publish:
     name: Create draft release
-    needs: build
+    needs: [build, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -144,9 +170,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.build.outputs.tag }}
-        run: |
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "::error::a release for $TAG already exists - publish or delete it first"
-            exit 1
-          fi
-          gh release create "$TAG" packages/TuringMonitor-* --draft --target "$GITHUB_SHA" --title "$TAG" --notes-file release-notes.md --generate-notes
+          VERSION: ${{ needs.build.outputs.version }}
+        run: gh release create "$TAG" packages/TuringMonitor-* --draft --target "$GITHUB_SHA" --title "Turing Monitor $VERSION" --notes-file release-notes.md --generate-notes

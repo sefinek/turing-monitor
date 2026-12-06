@@ -20,6 +20,7 @@ public partial class App : Application
 	protected override void OnStartup(StartupEventArgs e)
 	{
 		base.OnStartup(e);
+		if (SmokeTest.IsRequested(e.Args)) SmokeTest.Start();
 		Logger.Info("Application started");
 
 		DispatcherUnhandledException += OnDispatcherUnhandledException;
@@ -27,18 +28,32 @@ public partial class App : Application
 		TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
 		MonitorSettings settings = SettingsStore.Load();
-		if (OutOfHomeGuard.ShouldExit(settings))
+		if (!SmokeTest.Enabled && OutOfHomeGuard.ShouldExit(settings))
 		{
 			Logger.Info("Out-of-home conditions met - shutting down without showing the window");
 			Shutdown();
 			return;
 		}
 
-		_singleInstance = new SingleInstance();
-		_singleInstance.Superseded += OnSuperseded;
+		if (!SmokeTest.Enabled)
+		{
+			_singleInstance = new SingleInstance();
+			_singleInstance.Superseded += OnSuperseded;
+		}
 
 		_mainWindow = new MainWindow();
+		if (SmokeTest.Enabled) _mainWindow.ContentRendered += OnSmokeTestWindowRendered;
 		_mainWindow.Show();
+	}
+
+	private void OnSmokeTestWindowRendered(object? sender, EventArgs e)
+	{
+		_mainWindow!.ContentRendered -= OnSmokeTestWindowRendered;
+		_ = Task.Run(SmokeTest.Complete).ContinueWith(result => Dispatcher.BeginInvoke(() =>
+		{
+			_mainWindow.ExitApp();
+			Shutdown(result.IsCompletedSuccessfully ? result.Result : 1);
+		}), TaskScheduler.Default);
 	}
 
 	private void OnSuperseded()

@@ -1,0 +1,47 @@
+name: Smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  smoke:
+    name: Start the app
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build TuringMonitor.csproj -c Release
+
+      - name: Start the app
+        shell: pwsh
+        run: |
+          $process = Start-Process 'bin/Release/Turing Monitor.exe' -ArgumentList '--smoke-test' -PassThru
+          if (-not $process.WaitForExit(240000)) { $process.Kill(); throw 'Smoke test timed out' }
+          if ($process.ExitCode -ne 0) {
+            Get-Content (Join-Path $env:APPDATA 'TuringMonitor\logs\current.log') -ErrorAction SilentlyContinue
+            throw "Smoke test exited with $($process.ExitCode)"
+          }

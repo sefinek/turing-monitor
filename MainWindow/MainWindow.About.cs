@@ -71,7 +71,7 @@ public partial class MainWindow
 
 	private async void CheckForUpdatesIfEnabled()
 	{
-		if (_settings.CheckForUpdates)
+		if (_settings.CheckForUpdates && !SmokeTest.Enabled)
 			await CheckForUpdatesAsync();
 	}
 

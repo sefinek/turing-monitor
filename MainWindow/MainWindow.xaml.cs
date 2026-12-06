@@ -47,7 +47,7 @@ public partial class MainWindow : Window
 		ShowThemePreview();
 		UpdateControlState();
 
-		if (_settings.StartMonitoringOnLaunch)
+		if (_settings.StartMonitoringOnLaunch && !SmokeTest.Enabled)
 			btnStart_Click(this, new RoutedEventArgs());
 	}
 
