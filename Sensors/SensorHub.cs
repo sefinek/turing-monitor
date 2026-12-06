@@ -13,6 +13,7 @@ namespace TuringMonitor.Sensors;
 public sealed class SensorHub : IDisposable
 {
 	private const int InterfaceRefreshSeconds = 15;
+	private const int ThermalRefreshMs = 5000;
 
 	private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 	private readonly int _cpuBaseMhz;
@@ -35,6 +36,7 @@ public sealed class SensorHub : IDisposable
 	private DateTime _prevNetTime;
 
 	private ManagementObjectSearcher? _thermalSearcher;
+	private long _thermalNextRead;
 	private bool _wmiTempAvailable;
 	private double _wmiTempC;
 
@@ -125,7 +127,13 @@ public sealed class SensorHub : IDisposable
 
 		if (!stats.CpuTempAvailable && _thermalSearcher is not null)
 		{
-			ReadThermalZone();
+			// A WMI query is expensive and the thermal zone changes slowly, so it is polled less often than the rest.
+			if (Environment.TickCount64 >= _thermalNextRead)
+			{
+				_thermalNextRead = Environment.TickCount64 + ThermalRefreshMs;
+				ReadThermalZone();
+			}
+
 			if (_wmiTempAvailable)
 			{
 				stats.CpuTempAvailable = true;

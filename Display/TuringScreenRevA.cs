@@ -137,11 +137,12 @@ public sealed class TuringScreenRevA(string comPort = "AUTO", int displayWidth =
 		}
 	}
 
-	public void Reset()
+	public void Reset(CancellationToken token = default)
 	{
 		SendCommand(Command.Reset, 0, 0, 0, 0);
 		Close();
-		Thread.Sleep(5000);
+		if (token.WaitHandle.WaitOne(5000))
+			throw new OperationCanceledException(token);
 		Open();
 	}
 

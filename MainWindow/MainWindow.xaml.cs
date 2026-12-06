@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -24,28 +25,38 @@ public partial class MainWindow : Window
 
 	private readonly Queue<string> _logLines = new();
 	private readonly MonitorService _service = new();
-	private readonly MonitorSettings _settings = SettingsStore.Load();
+	private readonly MonitorSettings _settings;
 	private bool _exiting;
 
 	private IntPtr _hwnd;
 
-	public MainWindow()
+	public MainWindow(MonitorSettings settings)
 	{
+		var timer = Stopwatch.StartNew();
+		_settings = settings;
+
+		// The WMI query and the theme scan are slow and independent of the UI, so they run while the XAML loads.
+		Task<List<string>> portsTask = Task.Run(ListPorts);
+		Task<List<ThemeItem>> themesTask = Task.Run(ListThemeItems);
+
 		InitializeComponent();
+		AppLog.Debug($"Startup: window markup loaded in {timer.ElapsedMilliseconds} ms");
 
 		UiLogTarget.Logged += OnLog;
 		_service.RunningChanged += OnRunningChanged;
 		_service.FrameRendered += OnFrameRendered;
 		_service.StatsUpdated += OnStatsUpdated;
 
-		InitializeOptionLists();
+		InitializeOptionLists(themesTask.GetAwaiter().GetResult());
 		InitializeVersion();
+		AppLog.Debug($"Startup: option lists ready after {timer.ElapsedMilliseconds} ms");
 		CheckForUpdatesIfEnabled();
 
-		RefreshPorts();
+		RefreshPorts(portsTask.GetAwaiter().GetResult());
 		ApplySettingsToUi();
 		ShowThemePreview();
 		UpdateControlState();
+		AppLog.Debug($"Startup: window ready after {timer.ElapsedMilliseconds} ms");
 
 		if (_settings.StartMonitoringOnLaunch && !SmokeTest.Enabled)
 			btnStart_Click(this, new RoutedEventArgs());

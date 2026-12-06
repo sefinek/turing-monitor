@@ -31,6 +31,9 @@ public partial class MainWindow
 	private void OnStatsUpdated(SystemStats stats)
 	{
 		_lastStats = stats;
+		if (!_readingsActive)
+			return;
+
 		Dispatcher.BeginInvoke(() =>
 		{
 			if (readingsOverlay.Visibility == Visibility.Visible)

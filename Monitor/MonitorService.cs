@@ -27,6 +27,7 @@ public sealed class MonitorService : IDisposable
 	private CancellationTokenSource? _cts;
 	private Task? _loop;
 	private volatile bool _farewell;
+	private volatile bool _isRunning;
 	private volatile bool _locked;
 
 	private TuringScreenRevA? _screen;
@@ -36,12 +37,17 @@ public sealed class MonitorService : IDisposable
 		SystemEvents.SessionSwitch += OnSessionSwitch;
 	}
 
-	public bool IsRunning { get; private set; }
+	public bool IsRunning => _isRunning;
 
 	public void Dispose()
 	{
-		Stop();
+		bool stopped = Stop();
 		SystemEvents.SessionSwitch -= OnSessionSwitch;
+
+		// A loop that did not stop in time still uses these, so leave them to the process exit.
+		if (!stopped)
+			return;
+
 		_cts?.Dispose();
 		_renderer.Dispose();
 	}
@@ -54,13 +60,13 @@ public sealed class MonitorService : IDisposable
 	{
 		lock (_gate)
 		{
-			if (IsRunning)
+			if (_isRunning)
 				return;
 
 			_cts?.Dispose();
 			_cts = new CancellationTokenSource();
 			CancellationToken token = _cts.Token;
-			IsRunning = true;
+			_isRunning = true;
 			_brightness = settings.Brightness;
 			_loop = Task.Run(() => RunLoop(settings, token), CancellationToken.None);
 		}
@@ -69,14 +75,15 @@ public sealed class MonitorService : IDisposable
 	}
 
 	// The farewell leaves a photo on the display; a restart skips it.
-	public void Stop(bool farewell = true)
+	// Returns false when the loop did not finish in time and is still running.
+	public bool Stop(bool farewell = true)
 	{
 		CancellationTokenSource? cts;
 		Task? loop;
 		lock (_gate)
 		{
-			if (!IsRunning)
-				return;
+			if (!_isRunning)
+				return true;
 			cts = _cts;
 			loop = _loop;
 			_farewell = farewell;
@@ -86,12 +93,17 @@ public sealed class MonitorService : IDisposable
 		try
 		{
 			if (loop?.Wait(6000) == false)
+			{
 				AppLog.Warn("The monitor did not stop within 6 seconds");
+				return false;
+			}
 		}
 		catch (AggregateException ex)
 		{
 			AppLog.Error(ex, "The monitor stopped with an error");
 		}
+
+		return true;
 	}
 
 	// Returns immediately: the serial port can be busy with a frame. Only the latest requested level is sent.
@@ -151,7 +163,7 @@ public sealed class MonitorService : IDisposable
 		{
 			lock (_gate)
 			{
-				IsRunning = false;
+				_isRunning = false;
 			}
 
 			AppLog.Info("Monitor stopped");
@@ -179,20 +191,21 @@ public sealed class MonitorService : IDisposable
 		SensorHub? sensors = null;
 		try
 		{
+			screen = new TuringScreenRevA(settings.ComPort);
+			screen.Open();
+			AppLog.Info($"Connected to display on {screen.ComPort}");
+
+			// Created only after the port is open, so retries with an unplugged display do not load the sensor drivers.
 			sensors = new SensorHub
 			{
 				NetInterfaceId = settings.NetInterface,
 				DiskRoot = settings.DiskDrive
 			};
 
-			screen = new TuringScreenRevA(settings.ComPort);
-			screen.Open();
-			AppLog.Info($"Connected to display on {screen.ComPort}");
-
 			if (settings.ResetOnStartup)
 			{
 				AppLog.Info("Resetting display...");
-				screen.Reset();
+				screen.Reset(token);
 			}
 
 			AppLog.Info("Initializing communication...");
@@ -406,6 +419,7 @@ public sealed class MonitorService : IDisposable
 		byte[] bufferA = new byte[w * h * 2];
 		byte[] bufferB = new byte[w * h * 2];
 		byte[]? prev = null;
+		byte[] region = new byte[w * BandHeight * 2];
 		DateTime nextPhoto = DateTime.MinValue;
 
 		for (int step = 0; !token.IsCancellationRequested && PhotosDue(settings, photos); step++)
@@ -422,7 +436,7 @@ public sealed class MonitorService : IDisposable
 			ImageSerializer.WriteRgb565LittleEndian(frame, new Rectangle(0, 0, w, h), current);
 
 			FrameRendered?.Invoke(frame);
-			PushDirtySpans(screen, w, h, current, prev, token);
+			PushDirtySpans(screen, w, h, current, prev, region, token);
 			prev = current;
 
 			if (token.WaitHandle.WaitOne(PhotoStepMs))
@@ -489,7 +503,7 @@ public sealed class MonitorService : IDisposable
 	}
 
 	// Like PushDirtyBands, but sends only the changed columns of each band, which keeps small animations cheap.
-	private static void PushDirtySpans(TuringScreenRevA screen, int w, int h, byte[] frame, byte[]? prev, CancellationToken token)
+	private static void PushDirtySpans(TuringScreenRevA screen, int w, int h, byte[] frame, byte[]? prev, byte[] region, CancellationToken token)
 	{
 		if (prev is null)
 		{
@@ -497,7 +511,6 @@ public sealed class MonitorService : IDisposable
 			return;
 		}
 
-		byte[] region = new byte[w * BandHeight * 2];
 		for (int y = 0; y < h; y += BandHeight)
 		{
 			if (token.IsCancellationRequested) return;

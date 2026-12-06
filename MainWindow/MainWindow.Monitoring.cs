@@ -18,8 +18,10 @@ public partial class MainWindow
 			AppLog.Info("Applying changes...");
 			Task.Run(() =>
 			{
-				_service.Stop(false);
-				_service.Start(settings);
+				if (_service.Stop(false))
+					_service.Start(settings);
+				else
+					AppLog.Warn("The previous session is still stopping - the changes were not applied. Try again.");
 			});
 		}
 		else

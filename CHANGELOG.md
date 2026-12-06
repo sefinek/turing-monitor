@@ -3,7 +3,8 @@
 ## 0.2.1
 
 1. Improved the update and install flow. Setup now waits until the previous version is fully removed, shows the progress, and records the result in its log. The language dialog is shown at every install.
-2. Release packages now include third-party licenses and notices.
+2. Optimized startup and memory usage.
+3. Release packages now include third-party licenses and notices.
 
 ## 0.2.0
 

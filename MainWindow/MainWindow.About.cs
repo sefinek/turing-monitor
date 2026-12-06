@@ -35,7 +35,12 @@ public partial class MainWindow
 		lblAboutName.Text = $"Turing Monitor {AppVersion}";
 		lblUpdateStatus.Text = "System monitor for Turing Smart Screen displays.";
 		lblCopyright.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright;
-		lstEnvironment.ItemsSource = CollectEnvironment();
+	}
+
+	// Built on first use: it touches several assemblies that are not needed to show the main window.
+	private void EnsureEnvironment()
+	{
+		lstEnvironment.ItemsSource ??= CollectEnvironment();
 	}
 
 	private static EnvironmentEntry[] CollectEnvironment()

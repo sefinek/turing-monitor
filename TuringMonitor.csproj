@@ -20,6 +20,12 @@
 		<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
 
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+		<!-- Lower memory: no background GC thread, and no PGO instrumentation overhead in a long-running tray app. -->
+		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+		<TieredPGO>false</TieredPGO>
+		<!-- Precompiled code shortens startup, which is otherwise all JIT. -->
+		<PublishReadyToRun>true</PublishReadyToRun>
 	</PropertyGroup>
 
 	<ItemGroup>

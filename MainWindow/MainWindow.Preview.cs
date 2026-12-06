@@ -12,9 +12,10 @@ namespace TuringMonitor;
 public partial class MainWindow
 {
 	private volatile bool _previewActive = true;
+	private volatile bool _previewFrozen;
+	private int _previewQueued;
 	private WriteableBitmap? _previewBitmap;
 	private byte[]? _previewBuffer;
-	private bool _previewFrozen;
 
 	private void ShowThemePreview()
 	{
@@ -44,6 +45,10 @@ public partial class MainWindow
 		if (!_previewActive || _previewFrozen)
 			return;
 
+		// The buffer is shared with the UI thread, so a frame arriving before the last one is drawn is dropped.
+		if (Interlocked.Exchange(ref _previewQueued, 1) == 1)
+			return;
+
 		int width = bitmap.Width;
 		int height = bitmap.Height;
 		BitmapData data = bitmap.LockBits(new Drawing.Rectangle(0, 0, width, height),
@@ -56,6 +61,11 @@ public partial class MainWindow
 		{
 			Marshal.Copy(data.Scan0, buffer, 0, size);
 		}
+		catch
+		{
+			Volatile.Write(ref _previewQueued, 0);
+			throw;
+		}
 		finally
 		{
 			bitmap.UnlockBits(data);
@@ -66,6 +76,18 @@ public partial class MainWindow
 	}
 
 	private void DrawPreview(byte[] buffer, int width, int height, int stride)
+	{
+		try
+		{
+			DrawPreviewCore(buffer, width, height, stride);
+		}
+		finally
+		{
+			Volatile.Write(ref _previewQueued, 0);
+		}
+	}
+
+	private void DrawPreviewCore(byte[] buffer, int width, int height, int stride)
 	{
 		if (_previewBitmap is null || _previewBitmap.PixelWidth != width || _previewBitmap.PixelHeight != height)
 			_previewBitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgra32, null);

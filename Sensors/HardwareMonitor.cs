@@ -13,6 +13,7 @@ public sealed class HardwareMonitor : IDisposable
 	private readonly IHardware? _gpu;
 	private readonly UpdateVisitor _visitor = new();
 	private PerformanceCounter? _cpuPerfCounter;
+	private bool _cpuPerfCounterTried;
 
 	public HardwareMonitor(int cpuBaseMhz)
 	{
@@ -25,19 +26,6 @@ public sealed class HardwareMonitor : IDisposable
 		_gpu = _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuNvidia)
 		       ?? _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuAmd)
 		       ?? _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuIntel);
-
-		// LHM only exposes per-core clock sensors when running elevated. Without admin rights,
-		// fall back to this performance counter, which gives a turbo-adjusted estimate and needs no elevation.
-		try
-		{
-			_cpuPerfCounter = new PerformanceCounter("Processor Information", "% Processor Performance", "_Total");
-			_cpuPerfCounter.NextValue();
-		}
-		catch (Exception ex)
-		{
-			AppLog.Debug("CPU performance counter is unavailable", ex);
-			_cpuPerfCounter = null;
-		}
 	}
 
 	public bool CpuTemperatureAvailable { get; private set; }
@@ -103,6 +91,13 @@ public sealed class HardwareMonitor : IDisposable
 		if (!double.IsNaN(meanCoreClock))
 			return meanCoreClock;
 
+		// LHM only exposes per-core clock sensors when running elevated. Without admin rights,
+		// fall back to this performance counter, which gives a turbo-adjusted estimate and needs no elevation.
+		// Created on first need, because it is slow to set up and unused when LHM provides the clocks.
+		// The first call only primes the counter, so that tick reports the base clock.
+		if (EnsureCpuPerfCounter())
+			return _cpuBaseMhz;
+
 		if (_cpuPerfCounter is not null && _cpuBaseMhz > 0)
 		{
 			try
@@ -119,6 +114,27 @@ public sealed class HardwareMonitor : IDisposable
 		}
 
 		return _cpuBaseMhz;
+	}
+
+	private bool EnsureCpuPerfCounter()
+	{
+		if (_cpuPerfCounterTried)
+			return false;
+		_cpuPerfCounterTried = true;
+
+		try
+		{
+			_cpuPerfCounter = new PerformanceCounter("Processor Information", "% Processor Performance", "_Total");
+			_cpuPerfCounter.NextValue();
+		}
+		catch (Exception ex)
+		{
+			AppLog.Debug("CPU performance counter is unavailable", ex);
+			_cpuPerfCounter?.Dispose();
+			_cpuPerfCounter = null;
+		}
+
+		return _cpuPerfCounter is not null;
 	}
 
 	private static double MeanClock(IHardware cpu)

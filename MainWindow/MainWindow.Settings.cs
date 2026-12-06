@@ -19,7 +19,7 @@ public partial class MainWindow
 {
 	private bool _pendingUpdate;
 
-	private void InitializeOptionLists()
+	private void InitializeOptionLists(List<ThemeItem> themes)
 	{
 		cmbOrientation.ItemsSource = new[]
 		{
@@ -83,7 +83,8 @@ public partial class MainWindow
 		{
 			foreach (DriveInfo drive in DriveInfo.GetDrives())
 			{
-				if (drive is { IsReady: true, DriveType: DriveType.Fixed })
+				// DriveType first: IsReady can block on optical drives and disconnected network shares.
+				if (drive is { DriveType: DriveType.Fixed, IsReady: true })
 					disks.Add(new DiskOption(drive.Name.TrimEnd('\\'), drive.Name));
 			}
 		}
@@ -101,18 +102,26 @@ public partial class MainWindow
 			new AnimationOption("None", "none")
 		};
 
+		cmbTheme.ItemsSource = themes;
+	}
+
+	// Safe off the UI thread: reads the theme folders only, so startup can overlap it with loading the XAML.
+	private static List<ThemeItem> ListThemeItems()
+	{
 		var themes = new List<ThemeItem>
 		{
 			new("Built-in dashboard 1", true, DashboardRenderer.ClassicStyle),
 			new("Built-in dashboard 2", true, DashboardRenderer.LargeStyle)
 		};
-		foreach (string name in ResourceLocator.ListThemes())
-			themes.Add(new ThemeItem(name, IsThemeCompatible(name)));
-		cmbTheme.ItemsSource = themes;
+		themes.AddRange(ResourceLocator.ListThemes().ToArray()
+			.AsParallel().AsOrdered()
+			.Select(name => new ThemeItem(name, IsThemeCompatible(name))));
+		return themes;
 	}
 
 	private void btnSettings_Click(object sender, RoutedEventArgs e)
 	{
+		EnsureEnvironment();
 		UpdateDateTimePreview();
 		settingsOverlay.Visibility = Visibility.Visible;
 	}
@@ -351,7 +360,7 @@ public partial class MainWindow
 		combo.SelectedItem = combo.Items.OfType<T>().FirstOrDefault(predicate) ?? combo.Items[0];
 	}
 
-	private void RefreshPorts()
+	private static List<string> ListPorts()
 	{
 		var items = new List<string> { "AUTO" };
 		try
@@ -364,6 +373,12 @@ public partial class MainWindow
 			AppLog.Warn($"Failed to list COM ports: {ex.Message}");
 		}
 
+		return items;
+	}
+
+	private void RefreshPorts(List<string>? preloaded = null)
+	{
+		List<string> items = preloaded ?? ListPorts();
 		string? current = cmbPort.SelectedItem as string;
 		cmbPort.ItemsSource = items;
 		cmbPort.SelectedItem = current is not null && items.Contains(current) ? current : "AUTO";

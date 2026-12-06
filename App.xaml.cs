@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Threading;
@@ -20,6 +21,7 @@ public partial class App : Application
 	protected override void OnStartup(StartupEventArgs e)
 	{
 		base.OnStartup(e);
+		var timer = Stopwatch.StartNew();
 		if (SmokeTest.IsRequested(e.Args)) SmokeTest.Start();
 		Logger.Info("Application started");
 
@@ -28,6 +30,7 @@ public partial class App : Application
 		TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
 		MonitorSettings settings = SettingsStore.Load();
+		AppLog.Debug($"Startup: settings loaded in {timer.ElapsedMilliseconds} ms");
 		if (!SmokeTest.Enabled && OutOfHomeGuard.ShouldExit(settings))
 		{
 			Logger.Info("Out-of-home conditions met - shutting down without showing the window");
@@ -41,7 +44,9 @@ public partial class App : Application
 			_singleInstance.Superseded += OnSuperseded;
 		}
 
-		_mainWindow = new MainWindow();
+		AppLog.Debug($"Startup: single instance ready after {timer.ElapsedMilliseconds} ms");
+		_mainWindow = new MainWindow(settings);
+		AppLog.Debug($"Startup: main window created after {timer.ElapsedMilliseconds} ms");
 		if (SmokeTest.Enabled) _mainWindow.ContentRendered += OnSmokeTestWindowRendered;
 		_mainWindow.Show();
 	}
