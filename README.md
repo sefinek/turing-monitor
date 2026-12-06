@@ -48,3 +48,5 @@ Some fonts from the repository (`SourceHanSansCN`, `GlowSansSC-Compressed`, `Bou
 Turing Monitor's source code is released under the [MIT License](LICENSE).
 
 The [bundled cat photo](data/photos/default-cat.jpg) is © 2026 [Sefinek](https://sefinek.net). All rights reserved.
+
+The libraries, fonts and themes bundled with the application have their own licenses. They are listed in `THIRD-PARTY-NOTICES.txt` next to the application, with their license texts in the `licenses` folder.
