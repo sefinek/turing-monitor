@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -39,3 +40,15 @@ jobs:
 
       - name: Build
         run: dotnet build TuringMonitor.csproj -c Release -r ${{ matrix.rid }}
+
+      - name: Start the app
+        if: matrix.rid == 'win-x64' && github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem bin/Release -Recurse -Filter 'Turing Monitor.exe' | Select-Object -First 1
+          $process = Start-Process $exe.FullName -ArgumentList '--smoke-test' -PassThru
+          if (-not $process.WaitForExit(240000)) { $process.Kill(); throw 'Smoke test timed out' }
+          if ($process.ExitCode -ne 0) {
+            Get-Content (Join-Path $env:APPDATA 'TuringMonitor\logs\current.log') -ErrorAction SilentlyContinue
+            throw "Smoke test exited with $($process.ExitCode)"
+          }
