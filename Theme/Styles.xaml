@@ -515,7 +515,7 @@
 	</Style>
 
 	<!-- Settings sidebar entry; Tag holds the icon as a DataTemplate. An element would be created outside the
-	     presenter while the dialog is hidden, and its colour binding would never find it. -->
+	     presenter while the dialog is hidden, and its color binding would never find it. -->
 	<Style x:Key="SettingsTab" TargetType="TabItem">
 		<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
 		<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />

@@ -160,7 +160,7 @@ public sealed class PhotoSceneRenderer : IDisposable
 		using var fill = new SolidBrush(Color.FromArgb(235, 255, 255, 255));
 		using GraphicsPath path = RoundedRect(box, 12);
 		_graphics.FillPath(fill, path);
-		// The tail points at the photo: left of the side panel, otherwise towards the middle of the screen.
+		// The tail points at the photo: left of the side panel, otherwise toward the middle of the screen.
 		int tailX = _split ? box.X + 22 : box.X + box.Width * 3 / 5;
 		int tipX = _split ? tailX - 4 : tailX + 28;
 		_graphics.FillPolygon(fill, new[] { new Point(tailX, box.Bottom), new Point(tailX + 20, box.Bottom), new Point(tipX, box.Bottom + 12) });
