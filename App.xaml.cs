@@ -13,7 +13,12 @@ namespace TuringMonitor;
 	Justification = "_singleInstance is disposed in OnExit, per the WPF application lifecycle.")]
 public partial class App : Application
 {
+	private const int MaxUiExceptions = 20;
+	private const int UiExceptionWindowMs = 10_000;
+
 	private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+	private int _uiExceptions;
+	private long _uiExceptionWindowStart;
 
 	private MainWindow? _mainWindow;
 	private SingleInstance? _singleInstance;
@@ -75,8 +80,16 @@ public partial class App : Application
 
 	private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
 	{
-		AppLog.Error(e.Exception, "Unhandled exception on UI thread");
-		e.Handled = true;
+		long now = Environment.TickCount64;
+		if (now - _uiExceptionWindowStart > UiExceptionWindowMs)
+		{
+			_uiExceptionWindowStart = now;
+			_uiExceptions = 0;
+		}
+
+		// A broken renderer throws on every frame. Handling that forever once filled the disk with logs.
+		e.Handled = ++_uiExceptions <= MaxUiExceptions;
+		AppLog.Error(e.Exception, e.Handled ? "Unhandled exception on UI thread" : "Too many UI exceptions, closing");
 	}
 
 	private void OnDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)

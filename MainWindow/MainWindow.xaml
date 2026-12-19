@@ -293,6 +293,45 @@
 								</StackPanel>
 							</TabItem>
 
+							<TabItem Header="Fan Controller" Style="{StaticResource SettingsTab}">
+								<TabItem.Tag>
+									<DataTemplate>
+										<TextBlock Text="&#xE9CA;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+									</DataTemplate>
+								</TabItem.Tag>
+								<StackPanel Style="{StaticResource SettingsPage}">
+									<TextBlock Text="CONNECTION" Style="{StaticResource SectionLabel}" />
+									<Border Style="{StaticResource SettingsCard}" Padding="14">
+										<StackPanel>
+											<TextBlock Text="ESP32 PORT" Style="{StaticResource SectionLabel}" />
+											<ComboBox x:Name="cmbFanPort" Style="{StaticResource ModernComboBox}" Margin="0,0,0,8" />
+											<TextBlock Text="Off disables the feature. After changing the port, save and press Start or Update."
+											           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" />
+										</StackPanel>
+									</Border>
+									<TextBlock Text="SERIAL MONITOR" Style="{StaticResource SectionLabel}" />
+									<Border Style="{StaticResource SettingsCard}" Padding="14">
+										<StackPanel>
+											<TextBox x:Name="txtFanLog" Height="240" IsReadOnly="True" Background="Transparent"
+											         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
+											         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
+											         FontFamily="Cascadia Mono, Consolas" FontSize="13" />
+											<Grid Margin="0,10,0,0">
+												<Grid.ColumnDefinitions>
+													<ColumnDefinition Width="*" />
+													<ColumnDefinition Width="Auto" />
+												</Grid.ColumnDefinitions>
+												<TextBox Grid.Column="0" x:Name="txtFanCommand" Style="{StaticResource ModernTextBox}" MaxLength="63"
+												         FontFamily="Cascadia Mono, Consolas" KeyDown="txtFanCommand_KeyDown"
+												         ToolTip="auto, 0-100, min, max, status, help" />
+												<Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0"
+												        Content="Send" Click="btnFanSend_Click" />
+											</Grid>
+										</StackPanel>
+									</Border>
+								</StackPanel>
+							</TabItem>
+
 							<TabItem Header="Date &amp; Time" Style="{StaticResource SettingsTab}">
 								<TabItem.Tag>
 									<DataTemplate>

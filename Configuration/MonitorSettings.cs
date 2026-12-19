@@ -23,6 +23,7 @@ public sealed class MonitorSettings
 	public string NetUnits { get; set; } = "bytes";
 	public string NetInterface { get; set; } = "";
 	public string DiskDrive { get; set; } = "";
+	public string FanControllerPort { get; set; } = "";
 	public bool ExitWhenNoEthernet { get; set; }
 	public bool ExitWhenAway { get; set; }
 	public bool AutoReconnect { get; set; } = true;

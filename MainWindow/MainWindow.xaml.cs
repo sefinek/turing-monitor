@@ -46,6 +46,7 @@ public partial class MainWindow : Window
 		_service.RunningChanged += OnRunningChanged;
 		_service.FrameRendered += OnFrameRendered;
 		_service.StatsUpdated += OnStatsUpdated;
+		_service.FanLineReceived += OnFanLine;
 
 		InitializeOptionLists(themesTask.GetAwaiter().GetResult());
 		InitializeVersion();
@@ -144,6 +145,7 @@ public partial class MainWindow : Window
 	{
 		UiLogTarget.Logged -= OnLog;
 		_service.StatsUpdated -= OnStatsUpdated;
+		_service.FanLineReceived -= OnFanLine;
 		_service.RunningChanged -= OnRunningChanged;
 		_service.FrameRendered -= OnFrameRendered;
 		StopReadingsLoop();

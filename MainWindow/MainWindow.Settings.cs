@@ -17,6 +17,7 @@ namespace TuringMonitor;
 
 public partial class MainWindow
 {
+	private const string FanPortOff = "Off";
 	private bool _pendingUpdate;
 
 	private void InitializeOptionLists(List<ThemeItem> themes)
@@ -225,6 +226,7 @@ public partial class MainWindow
 		_settings.NetUnits = (cmbUnits.SelectedItem as UnitsOption)?.Value ?? "bytes";
 		_settings.NetInterface = (cmbNetInterface.SelectedItem as NetInterfaceOption)?.Id ?? "";
 		_settings.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
+		_settings.FanControllerPort = cmbFanPort.SelectedItem is string fanPort && fanPort != FanPortOff ? fanPort : "";
 		_settings.ExitWhenNoEthernet = chkExitWhenNoEthernet.IsChecked == true;
 		_settings.ExitWhenAway = chkExitWhenAway.IsChecked == true;
 		_settings.AutoReconnect = chkAutoReconnect.IsChecked == true;
@@ -353,6 +355,20 @@ public partial class MainWindow
 
 		SelectOrDefault<DiskOption>(cmbDisk, d => d.Root == _settings.DiskDrive);
 		_settings.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
+
+		LoadFanPorts();
+	}
+
+	// A saved port stays on the list while the controller is unplugged, so saving does not turn it off.
+	private void LoadFanPorts()
+	{
+		var items = new List<string> { FanPortOff };
+		items.AddRange(cmbPort.Items.OfType<string>().Where(p => p != "AUTO"));
+		if (_settings.FanControllerPort.Length > 0 && !items.Contains(_settings.FanControllerPort))
+			items.Add(_settings.FanControllerPort);
+
+		cmbFanPort.ItemsSource = items;
+		cmbFanPort.SelectedItem = _settings.FanControllerPort.Length > 0 ? _settings.FanControllerPort : FanPortOff;
 	}
 
 	private static void SelectOrDefault<T>(ComboBox combo, Func<T, bool> predicate) where T : class

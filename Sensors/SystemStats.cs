@@ -1,3 +1,5 @@
+using TuringMonitor.Devices;
+
 namespace TuringMonitor.Sensors;
 
 public sealed class SystemStats
@@ -28,4 +30,6 @@ public sealed class SystemStats
 	public double GpuLoadPercent { get; set; }
 	public double GpuTempC { get; set; }
 	public double GpuMemUsedPercent { get; set; }
+
+	public FanStatus? Fans { get; set; }
 }

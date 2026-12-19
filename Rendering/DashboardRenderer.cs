@@ -3,6 +3,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Globalization;
+using TuringMonitor.Devices;
 using TuringMonitor.Sensors;
 using TuringMonitor.Theme;
 
@@ -57,10 +58,11 @@ public sealed class DashboardRenderer : IDisposable
 	private string _cpuLabel = "CPU";
 
 	private string _cpuName = "";
-	private MetricSignature? _cpuSig, _ramSig, _gpuSig, _diskSig, _netSig, _uploadSig;
+	private MetricSignature? _cpuSig, _ramSig, _gpuSig, _diskSig, _netSig, _uploadSig, _fanSig;
 	private string _gpuLabel = "GPU";
 	private string _gpuName = "";
 	private Graphics? _graphics;
+	private bool _hasFans;
 
 	private (string Time, string Date)? _headerSig;
 	private int _height;
@@ -108,6 +110,13 @@ public sealed class DashboardRenderer : IDisposable
 
 	public Bitmap Render(SystemStats s, int width, int height)
 	{
+		// The tiles move when the fan controller appears or disappears, so the canvas is redrawn from scratch.
+		if (_hasFans != (s.Fans is not null))
+		{
+			_hasFans = s.Fans is not null;
+			_width = 0;
+		}
+
 		Graphics g = EnsureCanvas(width, height);
 
 		DrawHeader(g, width, s.Timestamp);
@@ -162,8 +171,9 @@ public sealed class DashboardRenderer : IDisposable
 		else
 		{
 			// Wide screens fit all three tiles in one row; narrow ones put the disk above the network pair.
-			int diskW = sideBySide ? (cardW - 2 * Gap) / 3 : cardW;
-			int netX = sideBySide ? 16 + diskW + Gap : 16;
+			int topTiles = s.Fans is null ? 1 : 2;
+			int diskW = sideBySide ? (cardW - (topTiles + 1) * Gap) / (topTiles + 2) : (cardW - (topTiles - 1) * Gap) / topTiles;
+			int netX = sideBySide ? 16 + topTiles * (diskW + Gap) : 16;
 			int netY = sideBySide ? y : y + TileHeight + Gap;
 			int netW = 16 + cardW - netX;
 			int downW = (netW - Gap) / 2;
@@ -173,6 +183,9 @@ public sealed class DashboardRenderer : IDisposable
 				($"{s.DiskUsedPercent:0}%", LoadColor(s.DiskUsedPercent)), diskUsage);
 			DrawRateTile(ref _netSig, g, new Rectangle(netX, netY, downW, TileHeight), "↓ DOWN", down);
 			DrawRateTile(ref _uploadSig, g, new Rectangle(netX + downW + Gap, netY, netW - downW - Gap, TileHeight), "↑ UP", up);
+
+			if (s.Fans is { } fans)
+				DrawFanTile(g, new Rectangle(16 + diskW + Gap, y, diskW, TileHeight), fans);
 		}
 
 		return _bitmap!;
@@ -196,7 +209,7 @@ public sealed class DashboardRenderer : IDisposable
 		_height = height;
 
 		_headerSig = null;
-		_cpuSig = _ramSig = _gpuSig = _diskSig = _netSig = _uploadSig = null;
+		_cpuSig = _ramSig = _gpuSig = _diskSig = _netSig = _uploadSig = _fanSig = null;
 
 		return _graphics;
 	}
@@ -268,6 +281,14 @@ public sealed class DashboardRenderer : IDisposable
 	{
 		int space = rate.Text.LastIndexOf(' ');
 		DrawTile(ref cache, g, card, label, NetColor, (rate.Text[..space], rate.Color), rate.Text[(space + 1)..]);
+	}
+
+	private void DrawFanTile(Graphics g, Rectangle card, FanStatus fans)
+	{
+		int stopped = fans.PwmPercent > 0 ? fans.Rpm.ToList().IndexOf(0) : -1;
+		Color color = LoadColor(stopped >= 0 ? 100 : fans.PwmPercent);
+		string detail = stopped >= 0 ? $"FAN {stopped + 1} STOP" : $"{fans.Rpm.Average():0} RPM";
+		DrawTile(ref _fanSig, g, card, "FANS", NetColor, ($"{fans.PwmPercent}%", color), detail);
 	}
 
 	private void DrawTile(ref MetricSignature? cache, Graphics g, Rectangle card, string label, Color accent,

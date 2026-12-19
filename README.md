@@ -32,6 +32,9 @@ winget install Sefinek.TuringMonitor
 - **"Away mode"** - optionally closes the application automatically when no screen is connected or there's no active wired Ethernet connection.
 - **Update checking** - optional, queries this repository's GitHub Releases on startup.
 
+## Fan controller
+Optionally, the app sends CPU and GPU temperatures to an ESP32 fan controller and shows the fan speed on built-in dashboard 2. Off by default. Select the ESP32 COM port in the **Fan Controller** settings tab, which also has a serial monitor. The firmware and wiring are in [esp32-cooling-pad](https://github.com/sefinek/esp32-cooling-pad).
+
 ## Requirements
 - Windows build 19041 (Windows 10 version 2004) or newer. The ARM64 installer requires Windows 11 (build 22000 or newer).
 - .NET 11 Desktop Runtime. The installer and winget install it if needed, and the `standalone` ZIP bundles it. See the [.NET 11 supported OS versions](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.md) for Microsoft's runtime support policy.

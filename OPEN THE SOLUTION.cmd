@@ -1,0 +1,12 @@
+@echo off
+setlocal
+
+set "file_path=%~dp0TuringMonitor.slnx"
+set "vs_path=C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe"
+
+for %%f in ("%file_path%") do (
+    echo Running the '%%~nxf' file as administrator... && echo.
+    powershell.exe -Command "Start-Process '%vs_path%' -ArgumentList '\"%file_path%\"' -Verb RunAs"
+)
+
+endlocal
