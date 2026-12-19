@@ -50,7 +50,6 @@ public partial class MainWindow
 		Version os = Environment.OSVersion.Version;
 		return
 		[
-			new("Commit", Commit ?? "unknown"),
 			new("Runtime", RuntimeInformation.FrameworkDescription),
 			new("Operating system", $"Windows {(os.Build >= 22000 ? 11 : 10)} (build {os.Build})"),
 			new("Architecture", $"{RuntimeInformation.ProcessArchitecture} app on {RuntimeInformation.OSArchitecture} system"),
