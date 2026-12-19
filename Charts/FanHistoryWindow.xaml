@@ -1,0 +1,30 @@
+<Window x:Class="TuringMonitor.Charts.FanHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:charts="clr-namespace:TuringMonitor.Charts"
+        Title="Fan history" Icon="/app.ico" Width="1000" Height="720" MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="{StaticResource BodyFontSize}">
+	<DockPanel Margin="16">
+		<DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+			<ComboBox x:Name="cmbRange" DockPanel.Dock="Left" Width="180" Style="{StaticResource ModernComboBox}" />
+			<Button x:Name="btnExport" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinWidth="120"
+			        Content="Export CSV" IsEnabled="False" Click="btnExport_Click" />
+			<Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinWidth="100" Margin="0,0,8,0"
+			        Content="Refresh" Click="btnRefresh_Click" />
+			<TextBlock x:Name="lblStatus" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+			           Foreground="{StaticResource MutedBrush}" />
+		</DockPanel>
+		<Grid>
+			<Grid.RowDefinitions>
+				<RowDefinition />
+				<RowDefinition />
+				<RowDefinition />
+			</Grid.RowDefinitions>
+			<charts:HistoryChart x:Name="chartTemperature" Grid.Row="0" Title="Temperature °C" Step="25" />
+			<charts:HistoryChart x:Name="chartPwm" Grid.Row="1" Title="PWM %" Step="100" Margin="0,8" />
+			<charts:HistoryChart x:Name="chartRpm" Grid.Row="2" Title="RPM" Step="500" />
+		</Grid>
+	</DockPanel>
+</Window>

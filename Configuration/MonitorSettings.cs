@@ -24,6 +24,7 @@ public sealed class MonitorSettings
 	public string NetInterface { get; set; } = "";
 	public string DiskDrive { get; set; } = "";
 	public string FanControllerPort { get; set; } = "";
+	public string FanCurve { get; set; } = Devices.FanCurve.Default;
 	public bool ExitWhenNoEthernet { get; set; }
 	public bool ExitWhenAway { get; set; }
 	public bool AutoReconnect { get; set; } = true;

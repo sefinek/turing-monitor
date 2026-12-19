@@ -227,6 +227,7 @@ public partial class MainWindow
 		_settings.NetInterface = (cmbNetInterface.SelectedItem as NetInterfaceOption)?.Id ?? "";
 		_settings.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
 		_settings.FanControllerPort = cmbFanPort.SelectedItem is string fanPort && fanPort != FanPortOff ? fanPort : "";
+		_settings.FanCurve = ReadFanCurve();
 		_settings.ExitWhenNoEthernet = chkExitWhenNoEthernet.IsChecked == true;
 		_settings.ExitWhenAway = chkExitWhenAway.IsChecked == true;
 		_settings.AutoReconnect = chkAutoReconnect.IsChecked == true;
@@ -239,6 +240,7 @@ public partial class MainWindow
 
 		SettingsStore.Save(_settings);
 		AppLog.Info("Settings saved");
+		ApplyFanSettings(_settings);
 		settingsOverlay.Visibility = Visibility.Collapsed;
 		MarkPending();
 
@@ -357,6 +359,7 @@ public partial class MainWindow
 		_settings.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
 
 		LoadFanPorts();
+		LoadFanCurve(_settings.FanCurve);
 	}
 
 	// A saved port stays on the list while the controller is unplugged, so saving does not turn it off.

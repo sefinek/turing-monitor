@@ -60,28 +60,19 @@ public partial class MainWindow
 
 	private void ReadingsLoop(CancellationToken token)
 	{
-		SensorHub? hub = null;
 		try
 		{
 			while (!token.IsCancellationRequested)
 			{
 				if (_readingsActive && !_service.IsRunning)
 				{
-					hub ??= new SensorHub(false);
-					hub.NetInterfaceId = _settings.NetInterface;
-					hub.DiskRoot = _settings.DiskDrive;
-					SystemStats stats = hub.Read();
+					SystemStats stats = _service.Sensors.Read(_settings.NetInterface, _settings.DiskDrive);
 					_lastStats = stats;
 					Dispatcher.BeginInvoke(() =>
 					{
 						if (readingsOverlay.Visibility == Visibility.Visible)
 							RenderReadings(stats);
 					});
-				}
-				else if (hub is not null)
-				{
-					hub.Dispose();
-					hub = null;
 				}
 
 				if (token.WaitHandle.WaitOne(1000))
@@ -91,10 +82,6 @@ public partial class MainWindow
 		catch (Exception ex)
 		{
 			AppLog.Error(ex, "Readings sampler failed");
-		}
-		finally
-		{
-			hub?.Dispose();
 		}
 	}
 

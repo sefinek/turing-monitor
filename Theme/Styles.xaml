@@ -316,6 +316,35 @@
 		</Setter>
 	</Style>
 
+	<Style x:Key="ModernPasswordBox" TargetType="PasswordBox">
+		<Setter Property="Background" Value="{StaticResource SurfaceAltBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+		<Setter Property="CaretBrush" Value="{StaticResource TextBrush}" />
+		<Setter Property="Height" Value="38" />
+		<Setter Property="Padding" Value="12,0" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
+		<Setter Property="SnapsToDevicePixels" Value="True" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="PasswordBox">
+					<Border x:Name="bd" CornerRadius="10" Background="{TemplateBinding Background}"
+					        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+						<ScrollViewer x:Name="PART_ContentHost" />
+					</Border>
+					<ControlTemplate.Triggers>
+						<Trigger Property="IsMouseOver" Value="True">
+							<Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+						</Trigger>
+						<Trigger Property="IsKeyboardFocused" Value="True">
+							<Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+						</Trigger>
+					</ControlTemplate.Triggers>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+	</Style>
+
 	<Style x:Key="ModernSlider" TargetType="Slider">
 		<Setter Property="Height" Value="24" />
 		<Setter Property="SnapsToDevicePixels" Value="True" />

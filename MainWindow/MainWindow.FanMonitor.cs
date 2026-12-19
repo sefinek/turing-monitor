@@ -1,17 +1,147 @@
+using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using NuGet.Versioning;
+using TuringMonitor.Charts;
+using TuringMonitor.Configuration;
+using TuringMonitor.Devices;
+using TuringMonitor.Logging;
 
 namespace TuringMonitor;
 
 public partial class MainWindow
 {
 	private const int MaxFanLines = 200;
+	private const int MaxPausedFanLines = 2000;
+	private const string FanDisabledMessage = "The fan controller is off. Select its port and save.";
 
 	private readonly Queue<string> _fanLines = new();
+	private int _linesSinceRebuild;
+	private List<FanSample> _historySamples = new();
+	private FanHistoryWindow? _historyWindow;
+	private CancellationTokenSource? _historyDownload;
+	private bool _serialHistoryExpected;
 
+	// Called on the monitor thread. History rows feed the charts only, there can be tens of thousands.
 	private void OnFanLine(string line)
 	{
+		if (line.StartsWith(FanHistory.Prefix, StringComparison.Ordinal))
+		{
+			if (line == FanHistory.Begin)
+			{
+				Interlocked.Exchange(ref _historySamples, new List<FanSample>());
+			}
+			else if (line.StartsWith(FanHistory.End, StringComparison.Ordinal))
+			{
+				List<FanSample> samples = Interlocked.Exchange(ref _historySamples, new List<FanSample>());
+				Dispatcher.BeginInvoke(() =>
+				{
+					if (_serialHistoryExpected)
+						_historyWindow?.ShowSamples(samples, "USB");
+				});
+			}
+			else if (FanHistory.TryParse(line) is { } sample)
+			{
+				_historySamples.Add(sample);
+			}
+
+			return;
+		}
+
+		// Holds the password, so it stays out of the serial monitor.
+		if (line.StartsWith(WifiConfig.Prefix, StringComparison.Ordinal))
+		{
+			if (WifiConfig.TryParse(line) is { } config)
+				Dispatcher.BeginInvoke(() => ShowWifiConfig(config));
+			return;
+		}
+
+		if (FanFirmware.TryParse(line) is { } version)
+		{
+			Dispatcher.BeginInvoke(() => ShowFirmware(version));
+			return;
+		}
+
 		Dispatcher.BeginInvoke(() => AppendFanLine(line));
+	}
+
+	private void ApplyFanSettings(MonitorSettings settings)
+	{
+		if (_service.ConfigureFans(settings))
+			ResetFirmware();
+	}
+
+	private void ShowFirmware(SemanticVersion version)
+	{
+		lblFirmware.Text = FanFirmware.Describe(version);
+		lblFirmware.Foreground = FanFirmware.IsCompatible(version) ? Brushes.LimeGreen : Brushes.Orange;
+	}
+
+	private void ResetFirmware()
+	{
+		lblFirmware.Text = $"Firmware: not connected. This app needs version {FanFirmware.RequiredVersion}.";
+		lblFirmware.Foreground = (Brush)FindResource("MutedBrush");
+	}
+
+	private void btnFanHistory_Click(object sender, RoutedEventArgs e)
+	{
+		if (_historyWindow is not null)
+		{
+			_historyWindow.Activate();
+			return;
+		}
+
+		_historyWindow = new FanHistoryWindow(RequestHistory) { Owner = this };
+		_historyWindow.Closed += (_, _) =>
+		{
+			_historyDownload?.Cancel();
+			_historyWindow = null;
+		};
+		_historyWindow.Show();
+	}
+
+	// Wi-Fi is much faster than the serial line, which stays as the fallback.
+	private bool RequestHistory(int minutes)
+	{
+		_historyDownload?.Cancel();
+		_serialHistoryExpected = false;
+
+		if (!IPAddress.TryParse(_wifiAddress, out IPAddress? address))
+			return RequestSerialHistory(minutes);
+
+		_historyDownload = new CancellationTokenSource();
+		DownloadHistory(address, minutes, _historyDownload.Token);
+		return true;
+	}
+
+	private async void DownloadHistory(IPAddress address, int minutes, CancellationToken token)
+	{
+		try
+		{
+			IReadOnlyList<FanSample> samples = await FanHistoryDownload.GetAsync(address, minutes, token);
+			if (!token.IsCancellationRequested)
+				_historyWindow?.ShowSamples(samples, "Wi-Fi");
+		}
+		catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or OperationCanceledException)
+		{
+			if (token.IsCancellationRequested)
+				return;
+
+			AppLog.Warn($"Failed to download the fan history over Wi-Fi: {ex.Message}");
+			if (!RequestSerialHistory(minutes))
+				_historyWindow?.ShowUnavailable();
+		}
+	}
+
+	private bool RequestSerialHistory(int minutes)
+	{
+		// Rows of an interrupted or replaced request must not mix with the new ones.
+		Interlocked.Exchange(ref _historySamples, new List<FanSample>());
+		_serialHistoryExpected = true;
+		return _service.SendFanCommand(minutes == 0 ? "log all" : $"log {minutes}");
 	}
 
 	private void AppendFanLine(string line)
@@ -20,12 +150,39 @@ public partial class MainWindow
 		while (_fanLines.Count > MaxFanLines)
 			_fanLines.Dequeue();
 
-		// Replacing the text would drop the selection, so it waits while the user is copying something.
-		if (txtFanLog.SelectionLength > 0)
+		// A hidden box is filled when it shows up again. Replacing the text would also drop a selection being copied.
+		if (!txtFanLog.IsVisible || txtFanLog.SelectionLength > 0)
 			return;
 
+		// Appending leaves the view where it is, while rebuilding would move the lines under the reader.
+		if (chkFanAutoScroll.IsChecked != true && ++_linesSinceRebuild < MaxPausedFanLines && txtFanLog.Text.Length > 0)
+			txtFanLog.AppendText(Environment.NewLine + line);
+		else
+			ShowFanLines();
+	}
+
+	private void chkFanAutoScroll_Checked(object sender, RoutedEventArgs e)
+	{
+		// Also raised while the markup loads, before the box exists.
+		if (txtFanLog is not null)
+			ShowFanLines();
+	}
+
+	private void txtFanLog_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+	{
+		if (txtFanLog.IsVisible)
+			ShowFanLines();
+	}
+
+	private void ShowFanLines()
+	{
+		_linesSinceRebuild = 0;
+		double offset = txtFanLog.VerticalOffset;
 		txtFanLog.Text = string.Join(Environment.NewLine, _fanLines);
-		txtFanLog.ScrollToEnd();
+		if (chkFanAutoScroll.IsChecked == true)
+			txtFanLog.ScrollToEnd();
+		else
+			txtFanLog.ScrollToVerticalOffset(offset);
 	}
 
 	private void txtFanCommand_KeyDown(object sender, KeyEventArgs e)
@@ -51,6 +208,6 @@ public partial class MainWindow
 		if (_service.SendFanCommand(command))
 			txtFanCommand.Clear();
 		else
-			AppendFanLine("Not connected. Save a port, then press Start or Update.");
+			AppendFanLine(FanDisabledMessage);
 	}
 }

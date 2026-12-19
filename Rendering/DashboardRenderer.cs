@@ -19,6 +19,8 @@ public sealed class DashboardRenderer : IDisposable
 	private const int ClassicNetCardHeight = 34;
 	private const int TileHeight = 88;
 	private const int SideBySideMinWidth = 400;
+	private const int WideDiskWidth = 116;
+	private const int WideNetWidth = 124;
 
 	private static readonly Color Background = Color.FromArgb(16, 18, 24);
 	private static readonly Color CardColor = Color.FromArgb(26, 30, 40);
@@ -31,6 +33,7 @@ public sealed class DashboardRenderer : IDisposable
 	private static readonly Color GpuColor = ColorTranslator.FromHtml(AccentPalette.Gpu);
 	private static readonly Color DiskColor = ColorTranslator.FromHtml(AccentPalette.Disk);
 	private static readonly Color NetColor = ColorTranslator.FromHtml(AccentPalette.Net);
+	private static readonly Color FanColor = Color.FromArgb(80, 200, 220);
 
 	private static readonly (double Pos, Color Color)[] GradientStops =
 	{
@@ -42,6 +45,7 @@ public sealed class DashboardRenderer : IDisposable
 
 	private readonly Dictionary<Color, SolidBrush> _brushes = new();
 	private readonly Font _dateFont = new("Segoe UI", 30f, FontStyle.Regular, GraphicsUnit.Pixel);
+	private readonly Font _netFont = new("Segoe UI Semibold", 22f, FontStyle.Bold, GraphicsUnit.Pixel);
 	private readonly Font _labelFont = new("Segoe UI Semibold", 18f, FontStyle.Bold, GraphicsUnit.Pixel);
 	private readonly StringFormat _labelFormat = new() { FormatFlags = StringFormatFlags.NoWrap, Trimming = StringTrimming.EllipsisCharacter };
 	private readonly Font _largeStyleValueFont = new("Segoe UI Semibold", 17f, FontStyle.Regular, GraphicsUnit.Pixel);
@@ -101,6 +105,7 @@ public sealed class DashboardRenderer : IDisposable
 		_titleFont.Dispose();
 		_dateFont.Dispose();
 		_labelFont.Dispose();
+		_netFont.Dispose();
 		_valueFont.Dispose();
 		_segmentBrush.Dispose();
 		foreach (SolidBrush brush in _brushes.Values)
@@ -170,22 +175,29 @@ public sealed class DashboardRenderer : IDisposable
 		}
 		else
 		{
-			// Wide screens fit all three tiles in one row; narrow ones put the disk above the network pair.
-			int topTiles = s.Fans is null ? 1 : 2;
-			int diskW = sideBySide ? (cardW - (topTiles + 1) * Gap) / (topTiles + 2) : (cardW - (topTiles - 1) * Gap) / topTiles;
-			int netX = sideBySide ? 16 + topTiles * (diskW + Gap) : 16;
-			int netY = sideBySide ? y : y + TileHeight + Gap;
-			int netW = 16 + cardW - netX;
-			int downW = (netW - Gap) / 2;
+			if (sideBySide && s.Fans is { } wideFans)
+			{
+				int fanW = cardW - WideDiskWidth - WideNetWidth - 2 * Gap;
+				DrawDiskTile(g, new Rectangle(16, y, WideDiskWidth, TileHeight), diskLabel, s.DiskUsedPercent, diskUsage);
+				DrawFanDetailsTile(g, new Rectangle(16 + WideDiskWidth + Gap, y, fanW, TileHeight), wideFans);
+				DrawNetTile(g, new Rectangle(16 + cardW - WideNetWidth, y, WideNetWidth, TileHeight), down, up);
+			}
+			else
+			{
+				// Wide screens fit all three tiles in one row; narrow ones put the disk above the network pair.
+				int diskW = sideBySide ? (cardW - 2 * Gap) / 3 : s.Fans is null ? cardW : (cardW - Gap) / 2;
+				int netX = sideBySide ? 16 + diskW + Gap : 16;
+				int netY = sideBySide ? y : y + TileHeight + Gap;
+				int netW = 16 + cardW - netX;
+				int downW = (netW - Gap) / 2;
 
-			// Disk usage barely changes, so it gets a large number instead of a progress bar.
-			DrawTile(ref _diskSig, g, new Rectangle(16, y, diskW, TileHeight), diskLabel, DiskColor,
-				($"{s.DiskUsedPercent:0}%", LoadColor(s.DiskUsedPercent)), diskUsage);
-			DrawRateTile(ref _netSig, g, new Rectangle(netX, netY, downW, TileHeight), "↓ DOWN", down);
-			DrawRateTile(ref _uploadSig, g, new Rectangle(netX + downW + Gap, netY, netW - downW - Gap, TileHeight), "↑ UP", up);
+				DrawDiskTile(g, new Rectangle(16, y, diskW, TileHeight), diskLabel, s.DiskUsedPercent, diskUsage);
+				DrawRateTile(ref _netSig, g, new Rectangle(netX, netY, downW, TileHeight), "↓ DOWN", down);
+				DrawRateTile(ref _uploadSig, g, new Rectangle(netX + downW + Gap, netY, netW - downW - Gap, TileHeight), "↑ UP", up);
 
-			if (s.Fans is { } fans)
-				DrawFanTile(g, new Rectangle(16 + diskW + Gap, y, diskW, TileHeight), fans);
+				if (s.Fans is { } fans)
+					DrawFanTile(g, new Rectangle(16 + diskW + Gap, y, diskW, TileHeight), fans);
+			}
 		}
 
 		return _bitmap!;
@@ -283,12 +295,68 @@ public sealed class DashboardRenderer : IDisposable
 		DrawTile(ref cache, g, card, label, NetColor, (rate.Text[..space], rate.Color), rate.Text[(space + 1)..]);
 	}
 
+	// Disk usage barely changes, so it gets a large number instead of a progress bar.
+	private void DrawDiskTile(Graphics g, Rectangle card, string label, double percent, string usage)
+	{
+		DrawTile(ref _diskSig, g, card, label, DiskColor, ($"{percent:0}%", LoadColor(percent)), usage);
+	}
+
+	private void DrawFanDetailsTile(Graphics g, Rectangle card, FanStatus fans)
+	{
+		const int rowHeight = 24;
+		// Wide enough for "100%" with a margin before the fan list.
+		const int pwmWidth = 112;
+
+		var sig = new MetricSignature("FANS", string.Join('|', fans.Rpm), $"{fans.PwmPercent}%", 0, 0);
+		if (_fanSig == sig)
+			return;
+		_fanSig = sig;
+
+		FillRoundedRect(g, card, 8, CardColor);
+
+		var left = new Rectangle(card.X, card.Y, pwmWidth, card.Height);
+		DrawStringCentered(g, "FANS", _labelFont, FanColor, left, card.Y + 5);
+		DrawStringCentered(g, $"{fans.PwmPercent}%", _tileValueFont, LoadColor(fans.PwmPercent), left, card.Y + 20);
+		DrawStringCentered(g, "PWM", _tileDetailFont, MutedColor, left, card.Y + 64);
+
+		float right = card.Right - 10;
+		float y = card.Y + (card.Height - fans.Rpm.Count * rowHeight) / 2f + 1;
+		for (int i = 0; i < fans.Rpm.Count; i++, y += rowHeight)
+		{
+			bool stopped = fans.PwmPercent > 0 && fans.Rpm[i] == 0;
+			g.DrawString($"#{i + 1}", _tileDetailFont, Brush(MutedColor), left.Right + 6, y, StringFormat.GenericTypographic);
+
+			string rpm = stopped ? "STOP" : fans.Rpm[i].ToString(CultureInfo.InvariantCulture);
+			g.DrawString(rpm, _tileDetailFont, Brush(stopped ? LoadColor(100) : TextColor),
+				right - MeasureWidth(g, rpm, _tileDetailFont), y, StringFormat.GenericTypographic);
+		}
+	}
+
+	private void DrawNetTile(Graphics g, Rectangle card, (string Text, Color Color) down, (string Text, Color Color) up)
+	{
+		var sig = new MetricSignature("NET", $"{down.Text}|{up.Text}", "", down.Color.ToArgb(), up.Color.ToArgb());
+		if (_netSig == sig)
+			return;
+		_netSig = sig;
+
+		FillRoundedRect(g, card, 8, CardColor);
+		DrawNetRate(g, $"↓ {down.Text}", down.Color, card, card.Y + 14);
+		DrawNetRate(g, $"↑ {up.Text}", up.Color, card, card.Y + 46);
+	}
+
+	private void DrawNetRate(Graphics g, string text, Color color, Rectangle card, float y)
+	{
+		// Long values such as "↓ 1023 Mbit/s" do not fit at the large size.
+		Font font = MeasureWidth(g, text, _netFont) <= card.Width - 8 ? _netFont : _tileDetailFont;
+		DrawStringCentered(g, text, font, color, card, y);
+	}
+
 	private void DrawFanTile(Graphics g, Rectangle card, FanStatus fans)
 	{
 		int stopped = fans.PwmPercent > 0 ? fans.Rpm.ToList().IndexOf(0) : -1;
 		Color color = LoadColor(stopped >= 0 ? 100 : fans.PwmPercent);
 		string detail = stopped >= 0 ? $"FAN {stopped + 1} STOP" : $"{fans.Rpm.Average():0} RPM";
-		DrawTile(ref _fanSig, g, card, "FANS", NetColor, ($"{fans.PwmPercent}%", color), detail);
+		DrawTile(ref _fanSig, g, card, "FANS", FanColor, ($"{fans.PwmPercent}%", color), detail);
 	}
 
 	private void DrawTile(ref MetricSignature? cache, Graphics g, Rectangle card, string label, Color accent,

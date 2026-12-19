@@ -21,6 +21,8 @@
 
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
+		<DefaultItemExcludes>$(DefaultItemExcludes);TuringMonitor.Tests\**</DefaultItemExcludes>
+
 		<!-- Lower memory: no background GC thread, and no PGO instrumentation overhead in a long-running tray app. -->
 		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
 		<TieredPGO>false</TieredPGO>

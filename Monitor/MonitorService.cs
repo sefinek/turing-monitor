@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Globalization;
@@ -27,8 +26,7 @@ public sealed class MonitorService : IDisposable
 	private bool _brightnessPending;
 	private int _brightnessSending;
 	private CancellationTokenSource? _cts;
-	private readonly ConcurrentQueue<string> _fanCommands = new();
-	private volatile FanController? _fans;
+	private readonly FanService _fans;
 	private Task? _loop;
 	private volatile bool _farewell;
 	private volatile bool _isRunning;
@@ -38,15 +36,20 @@ public sealed class MonitorService : IDisposable
 
 	public MonitorService()
 	{
+		_fans = new FanService(Sensors);
+		_fans.LineReceived += line => FanLineReceived?.Invoke(line);
 		SystemEvents.SessionSwitch += OnSessionSwitch;
 	}
 
 	public bool IsRunning => _isRunning;
 
+	public SharedSensors Sensors { get; } = new();
+
 	public void Dispose()
 	{
 		bool stopped = Stop();
 		SystemEvents.SessionSwitch -= OnSessionSwitch;
+		_fans.Dispose();
 
 		// A loop that did not stop in time still uses these, so leave them to the process exit.
 		if (!stopped)
@@ -54,6 +57,7 @@ public sealed class MonitorService : IDisposable
 
 		_cts?.Dispose();
 		_renderer.Dispose();
+		Sensors.Dispose();
 	}
 
 	public event Action<bool>? RunningChanged;
@@ -61,14 +65,15 @@ public sealed class MonitorService : IDisposable
 	public event Action<SystemStats>? StatsUpdated;
 	public event Action<string>? FanLineReceived;
 
-	// Sent by the monitor loop with the next reading. Returns false when no fan controller session is running.
 	public bool SendFanCommand(string command)
 	{
-		if (_fans is null)
-			return false;
+		return _fans.SendCommand(command);
+	}
 
-		_fanCommands.Enqueue(command);
-		return true;
+	// Independent of Start and Stop. Returns false when nothing changed.
+	public bool ConfigureFans(MonitorSettings settings)
+	{
+		return _fans.Configure(settings.FanControllerPort, FanCurve.Format(FanCurve.Parse(settings.FanCurve)));
 	}
 
 	public void Start(MonitorSettings settings)
@@ -203,25 +208,11 @@ public sealed class MonitorService : IDisposable
 	{
 		var photos = new PhotoGallery(settings.PhotoFolder);
 		TuringScreenRevA? screen = null;
-		SensorHub? sensors = null;
 		try
 		{
 			screen = new TuringScreenRevA(settings.ComPort);
 			screen.Open();
 			AppLog.Info($"Connected to display on {screen.ComPort}");
-
-			// Created only after the port is open, so retries with an unplugged display do not load the sensor drivers.
-			sensors = new SensorHub
-			{
-				NetInterfaceId = settings.NetInterface,
-				DiskRoot = settings.DiskDrive
-			};
-
-			if (!string.IsNullOrEmpty(settings.FanControllerPort))
-			{
-				_fanCommands.Clear();
-				_fans = new FanController(settings.FanControllerPort, _fanCommands, line => FanLineReceived?.Invoke(line));
-			}
 
 			if (settings.ResetOnStartup)
 			{
@@ -246,12 +237,12 @@ public sealed class MonitorService : IDisposable
 			while (!token.IsCancellationRequested)
 			{
 				if (string.IsNullOrEmpty(settings.ThemeName))
-					RunDashboardMode(screen, sensors, photos, settings, token);
+					RunDashboardMode(screen, photos, settings, token);
 				else
-					RunThemeMode(screen, sensors, photos, settings, token);
+					RunThemeMode(screen, photos, settings, token);
 
 				if (!token.IsCancellationRequested)
-					RunPhotoMode(screen, sensors, photos, settings, token);
+					RunPhotoMode(screen, photos, settings, token);
 			}
 		}
 		catch (OperationCanceledException)
@@ -286,9 +277,6 @@ public sealed class MonitorService : IDisposable
 			}
 
 			screen?.Dispose();
-			sensors?.Dispose();
-			_fans?.Dispose();
-			_fans = null;
 		}
 	}
 
@@ -297,12 +285,12 @@ public sealed class MonitorService : IDisposable
 		return ex is IOException or InvalidOperationException or UnauthorizedAccessException or TimeoutException;
 	}
 
-	private bool TryReadStats(SensorHub sensors, [NotNullWhen(true)] out SystemStats? stats)
+	private bool TryReadStats(MonitorSettings settings, [NotNullWhen(true)] out SystemStats? stats)
 	{
 		try
 		{
-			stats = sensors.Read();
-			stats.Fans = _fans?.Exchange(stats);
+			stats = Sensors.Read(settings.NetInterface, settings.DiskDrive);
+			stats.Fans = _fans.Status;
 			return true;
 		}
 		catch (Exception ex)
@@ -313,7 +301,7 @@ public sealed class MonitorService : IDisposable
 		}
 	}
 
-	private void RunDashboardMode(TuringScreenRevA screen, SensorHub sensors, PhotoGallery photos, MonitorSettings settings, CancellationToken token)
+	private void RunDashboardMode(TuringScreenRevA screen, PhotoGallery photos, MonitorSettings settings, CancellationToken token)
 	{
 		_renderer.Style = settings.DashboardStyle;
 		_renderer.TimeFormat = settings.TimeFormat;
@@ -340,7 +328,7 @@ public sealed class MonitorService : IDisposable
 		while (!token.IsCancellationRequested && !PhotosDue(settings, photos))
 		{
 			frameNo++;
-			if (!TryReadStats(sensors, out SystemStats? stats))
+			if (!TryReadStats(settings, out SystemStats? stats))
 			{
 				if (token.WaitHandle.WaitOne(settings.IntervalMs))
 					break;
@@ -380,7 +368,7 @@ public sealed class MonitorService : IDisposable
 	}
 #endif
 
-	private void RunThemeMode(TuringScreenRevA screen, SensorHub sensors, PhotoGallery photos, MonitorSettings settings, CancellationToken token)
+	private void RunThemeMode(TuringScreenRevA screen, PhotoGallery photos, MonitorSettings settings, CancellationToken token)
 	{
 		AppLog.Info($"Loading theme '{settings.ThemeName}'...");
 
@@ -392,7 +380,7 @@ public sealed class MonitorService : IDisposable
 		catch (Exception ex)
 		{
 			AppLog.Error(ex, $"Failed to load theme '{settings.ThemeName}', falling back to dashboard");
-			RunDashboardMode(screen, sensors, photos, settings, token);
+			RunDashboardMode(screen, photos, settings, token);
 			return;
 		}
 
@@ -412,7 +400,7 @@ public sealed class MonitorService : IDisposable
 		while (!token.IsCancellationRequested && !PhotosDue(settings, photos))
 		{
 			frameNo++;
-			if (!TryReadStats(sensors, out SystemStats? stats))
+			if (!TryReadStats(settings, out SystemStats? stats))
 			{
 				if (token.WaitHandle.WaitOne(settings.IntervalMs))
 					break;
@@ -433,7 +421,7 @@ public sealed class MonitorService : IDisposable
 		}
 	}
 
-	private void RunPhotoMode(TuringScreenRevA screen, SensorHub sensors, PhotoGallery photos, MonitorSettings settings, CancellationToken token)
+	private void RunPhotoMode(TuringScreenRevA screen, PhotoGallery photos, MonitorSettings settings, CancellationToken token)
 	{
 		AppLog.Info("Windows is locked - showing photos");
 
@@ -454,10 +442,6 @@ public sealed class MonitorService : IDisposable
 					continue;
 				nextPhoto = DateTime.UtcNow.AddSeconds(PhotoSeconds);
 			}
-
-			// The fan controller falls back to a fixed speed without fresh temperatures, also while locked.
-			if (_fans is not null)
-				TryReadStats(sensors, out _);
 
 			Bitmap frame = renderer.RenderAway(DateTime.Now, step);
 			byte[] current = ReferenceEquals(prev, bufferA) ? bufferB : bufferA;

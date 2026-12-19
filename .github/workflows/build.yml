@@ -41,6 +41,10 @@ jobs:
       - name: Build
         run: dotnet build TuringMonitor.csproj -c Release -r ${{ matrix.rid }}
 
+      - name: Test
+        if: matrix.rid == 'win-x64'
+        run: dotnet test --project TuringMonitor.Tests/TuringMonitor.Tests.csproj -c Release
+
       - name: Start the app
         if: matrix.rid == 'win-x64' && github.event_name != 'pull_request'
         shell: pwsh

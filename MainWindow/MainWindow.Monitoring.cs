@@ -12,6 +12,7 @@ public partial class MainWindow
 		MonitorSettings settings = BuildSettings();
 		_previewFrozen = false;
 		_pendingUpdate = false;
+		ApplyFanSettings(settings);
 
 		if (_service.IsRunning)
 		{
