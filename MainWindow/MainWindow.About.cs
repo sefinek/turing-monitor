@@ -19,7 +19,9 @@ public partial class MainWindow
 	private const string RepoUrl = "https://github.com/sefinek/turing-monitor";
 
 	private UpdateInfo? _updateInfo;
-	private static string AppVersion => UpdateChecker.CurrentVersion.ToNormalizedString();
+	private static string AppVersion => UpdateChecker.CurrentVersion.ToNormalizedString() + (Commit is null ? "" : $" ({Commit})");
+
+	private static string? Commit => UpdateChecker.CurrentVersion.Metadata is { Length: >= 7 } hash ? hash[..7] : null;
 
 	private sealed record EnvironmentEntry(string Label, string Value);
 
@@ -46,13 +48,9 @@ public partial class MainWindow
 	private static EnvironmentEntry[] CollectEnvironment()
 	{
 		Version os = Environment.OSVersion.Version;
-		string commit = UpdateChecker.CurrentVersion.Metadata is { Length: > 0 } metadata
-			? metadata[..Math.Min(7, metadata.Length)]
-			: "unknown";
-
 		return
 		[
-			new("Commit", commit),
+			new("Commit", Commit ?? "unknown"),
 			new("Runtime", RuntimeInformation.FrameworkDescription),
 			new("Operating system", $"Windows {(os.Build >= 22000 ? 11 : 10)} (build {os.Build})"),
 			new("Architecture", $"{RuntimeInformation.ProcessArchitecture} app on {RuntimeInformation.OSArchitecture} system"),
