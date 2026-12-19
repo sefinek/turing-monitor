@@ -59,7 +59,11 @@ public partial class MainWindow : Window
 		UpdateControlState();
 		AppLog.Debug($"Startup: window ready after {timer.ElapsedMilliseconds} ms");
 
-		if (_settings.StartMonitoringOnLaunch && !SmokeTest.Enabled)
+		if (SmokeTest.Enabled)
+			return;
+
+		ApplyFanSettings(_settings);
+		if (_settings.StartMonitoringOnLaunch)
 			btnStart_Click(this, new RoutedEventArgs());
 	}
 
