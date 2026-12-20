@@ -14,6 +14,7 @@ public partial class FanHistoryWindow : Window
 
 	private readonly Func<int, bool> _request;
 	private IReadOnlyList<FanSample> _samples = [];
+	private FanStat _stats = FanStat.All;
 
 	// The request takes minutes, 0 for everything, and returns false when the controller is not reachable.
 	public FanHistoryWindow(Func<int, bool> request)
@@ -50,13 +51,33 @@ public partial class FanHistoryWindow : Window
 			? $"{samples.Count} samples via {source}"
 			: "No history in this range. The controller records once it has received the time from this app.";
 
-		chartTemperature.Show(samples,
-			new ChartSeries("CPU", Color.FromRgb(80, 165, 255), s => s.CpuTemp),
-			new ChartSeries("GPU", Color.FromRgb(95, 220, 130), s => s.GpuTemp));
-		chartPwm.Show(samples, new ChartSeries("PWM", Color.FromRgb(245, 160, 70), s => s.PwmPercent));
-		chartRpm.Show(samples, Enumerable.Range(0, FanHistory.FanCount)
-			.Select(i => new ChartSeries($"#{i + 1}", FanColors[i], s => s.Rpm[i]))
+		DrawCharts();
+	}
+
+	public void ShowStats(FanStat stats)
+	{
+		_stats = stats;
+		DrawCharts();
+	}
+
+	private void DrawCharts()
+	{
+		Draw(chartTemperature,
+			(FanStat.Cpu, new ChartSeries("CPU", Color.FromRgb(80, 165, 255), s => s.CpuTemp)),
+			(FanStat.Gpu, new ChartSeries("GPU", Color.FromRgb(95, 220, 130), s => s.GpuTemp)),
+			(FanStat.Chip, new ChartSeries("ESP32", Color.FromRgb(180, 140, 255), s => s.ChipTemp)));
+		Draw(chartPwm, (FanStat.Pwm, new ChartSeries("PWM", Color.FromRgb(245, 160, 70), s => s.PwmPercent)));
+		Draw(chartRpm, Enumerable.Range(0, FanHistory.FanCount)
+			.Select(i => (FanStat.Rpm, new ChartSeries($"#{i + 1}", FanColors[i], s => s.Rpm[i])))
 			.ToArray());
+		Draw(chartSignal, (FanStat.Wifi, new ChartSeries("Signal", Color.FromRgb(140, 210, 190), s => s.SignalDbm)));
+	}
+
+	private void Draw(HistoryChart chart, params (FanStat Stat, ChartSeries Series)[] entries)
+	{
+		ChartSeries[] visible = entries.Where(e => _stats.HasFlag(e.Stat)).Select(e => e.Series).ToArray();
+		chart.Visibility = visible.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+		chart.Show(_samples, visible);
 	}
 
 	public void ShowUnavailable()

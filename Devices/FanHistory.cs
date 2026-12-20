@@ -2,9 +2,10 @@ using System.Globalization;
 
 namespace TuringMonitor.Devices;
 
-public sealed record FanSample(DateTimeOffset Time, int? CpuTemp, int? GpuTemp, int PwmPercent, IReadOnlyList<int> Rpm);
+public sealed record FanSample(DateTimeOffset Time, int? CpuTemp, int? GpuTemp, int? PwmPercent, IReadOnlyList<int?> Rpm,
+	int? ChipTemp, int? SignalDbm);
 
-// Rows of the controller history: "LOG 1766168000,67,42,58,600,780,930".
+// Rows of the controller history: "LOG 1766168000,67,42,58,600,780,930,48,-56", -1 marks an unknown value.
 public static class FanHistory
 {
 	public const string Prefix = "LOG ";
@@ -12,9 +13,9 @@ public static class FanHistory
 	public const string Begin = "LOG BEGIN";
 	public const string End = "LOG END";
 	public const int FanCount = 3;
-	public const string CsvHeader = "time,cpu_c,gpu_c,pwm_percent,fan1_rpm,fan2_rpm,fan3_rpm";
+	public const string CsvHeader = "time,cpu_c,gpu_c,pwm_percent,fan1_rpm,fan2_rpm,fan3_rpm,chip_c,wifi_dbm";
 
-	private const int FieldCount = 4 + FanCount;
+	private const int FieldCount = 6 + FanCount;
 	private const string ControllerTimeFormat = "yyyy-MM-dd HH:mm:ss";
 
 	public static FanSample? TryParse(string line)
@@ -44,22 +45,22 @@ public static class FanHistory
 		var values = new int?[FieldCount - 1];
 		for (int i = 1; i < fields.Length; i++)
 		{
-			// -1 marks an unknown temperature.
-			if (i <= 2 && fields[i] == "-1")
+			if (fields[i] == "-1")
 				continue;
-			if (!int.TryParse(fields[i], NumberStyles.None, CultureInfo.InvariantCulture, out int value))
+			// Only the chip temperature and the signal in the last two columns can be negative.
+			NumberStyles style = i >= FieldCount - 2 ? NumberStyles.AllowLeadingSign : NumberStyles.None;
+			if (!int.TryParse(fields[i], style, CultureInfo.InvariantCulture, out int value))
 				return null;
 			values[i - 1] = value;
 		}
 
-		return new FanSample(time, values[0], values[1], values[2]!.Value,
-			values[3..].Select(v => v!.Value).ToArray());
+		return new FanSample(time, values[0], values[1], values[2], values[3..(3 + FanCount)], values[^2], values[^1]);
 	}
 
 	public static string ToCsv(FanSample sample, TimeZoneInfo zone)
 	{
 		string time = TimeZoneInfo.ConvertTime(sample.Time, zone).ToString(ControllerTimeFormat, CultureInfo.InvariantCulture);
 		return string.Create(CultureInfo.InvariantCulture,
-			$"{time},{sample.CpuTemp},{sample.GpuTemp},{sample.PwmPercent},{string.Join(',', sample.Rpm)}");
+			$"{time},{sample.CpuTemp},{sample.GpuTemp},{sample.PwmPercent},{string.Join(',', sample.Rpm)},{sample.ChipTemp},{sample.SignalDbm}");
 	}
 }

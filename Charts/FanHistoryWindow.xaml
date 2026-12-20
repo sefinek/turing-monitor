@@ -16,15 +16,12 @@
 			<TextBlock x:Name="lblStatus" Margin="12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
 			           Foreground="{StaticResource MutedBrush}" />
 		</DockPanel>
-		<Grid>
-			<Grid.RowDefinitions>
-				<RowDefinition />
-				<RowDefinition />
-				<RowDefinition />
-			</Grid.RowDefinitions>
-			<charts:HistoryChart x:Name="chartTemperature" Grid.Row="0" Title="Temperature °C" Step="25" />
-			<charts:HistoryChart x:Name="chartPwm" Grid.Row="1" Title="PWM %" Step="100" Margin="0,8" />
-			<charts:HistoryChart x:Name="chartRpm" Grid.Row="2" Title="RPM" Step="500" />
-		</Grid>
+		<!-- Rows of equal height, hidden charts give their space to the others -->
+		<UniformGrid Columns="1">
+			<charts:HistoryChart x:Name="chartTemperature" Title="Temperature °C" Step="25" />
+			<charts:HistoryChart x:Name="chartPwm" Title="PWM %" Step="100" Margin="0,8,0,0" />
+			<charts:HistoryChart x:Name="chartRpm" Title="RPM" Step="500" Margin="0,8,0,0" />
+			<charts:HistoryChart x:Name="chartSignal" Title="Wi-Fi signal dBm" Minimum="-100" Step="20" Margin="0,8,0,0" />
+		</UniformGrid>
 	</DockPanel>
 </Window>

@@ -382,6 +382,23 @@
 												</Border>
 											</StackPanel>
 										</TabItem>
+										<TabItem Header="History" Style="{StaticResource SubTab}">
+											<StackPanel>
+												<TextBlock Text="RECORDED AND SHOWN" Style="{StaticResource SectionLabel}" />
+												<Border Style="{StaticResource SettingsCard}">
+													<StackPanel x:Name="pnlFanStats" IsEnabled="False" IsVisibleChanged="pnlFanStats_IsVisibleChanged">
+														<CheckBox x:Name="chkStatCpu" Style="{StaticResource ToggleSwitch}" Content="CPU temperature" Click="chkFanStat_Click" />
+														<CheckBox x:Name="chkStatGpu" Style="{StaticResource ToggleSwitch}" Content="GPU temperature" Click="chkFanStat_Click" />
+														<CheckBox x:Name="chkStatPwm" Style="{StaticResource ToggleSwitch}" Content="Fan power (PWM)" Click="chkFanStat_Click" />
+														<CheckBox x:Name="chkStatRpm" Style="{StaticResource ToggleSwitch}" Content="Fan speeds (RPM)" Click="chkFanStat_Click" />
+														<CheckBox x:Name="chkStatChip" Style="{StaticResource ToggleSwitch}" Content="ESP32 temperature" Click="chkFanStat_Click" />
+														<CheckBox x:Name="chkStatWifi" Style="{StaticResource ToggleSwitch}" Content="Wi-Fi signal" Click="chkFanStat_Click" />
+													</StackPanel>
+												</Border>
+												<TextBlock Text="Stored on the controller, available once it is connected. A value that is off is not recorded and is hidden in the charts and on the web page."
+												           TextWrapping="Wrap" Margin="2,0,0,0" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
+											</StackPanel>
+										</TabItem>
 										<TabItem Header="Console" Style="{StaticResource SubTab}">
 											<StackPanel>
 												<Border Style="{StaticResource SettingsCard}" Padding="14">

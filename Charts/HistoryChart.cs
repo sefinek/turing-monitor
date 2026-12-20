@@ -27,6 +27,8 @@ public sealed class HistoryChart : FrameworkElement
 
 	public string Title { get; set; } = "";
 
+	public int Minimum { get; set; }
+
 	// The top of the value axis grows in these steps until everything fits.
 	public int Step
 	{
@@ -49,14 +51,14 @@ public sealed class HistoryChart : FrameworkElement
 		if (plot.Width < 1 || plot.Height < 1)
 			return;
 
-		int highest = _samples.SelectMany(s => _series.Select(series => series.Value(s) ?? 0)).DefaultIfEmpty(0).Max();
-		double top = Math.Max(1, (int)Math.Ceiling(highest / (double)Step)) * Step;
+		int highest = _samples.SelectMany(s => _series.Select(series => series.Value(s))).Max() ?? Minimum;
+		double range = Math.Max(1, (int)Math.Ceiling((highest - Minimum) / (double)Step)) * Step;
 
 		for (int i = 0; i <= HorizontalLines; i++)
 		{
 			double y = Math.Round(plot.Bottom - plot.Height * i / HorizontalLines) + 0.5;
 			dc.DrawLine(GridPen, new Point(plot.Left, y), new Point(plot.Right, y));
-			FormattedText label = Text($"{top * i / HorizontalLines:0}", TextColor);
+			FormattedText label = Text($"{Minimum + range * i / HorizontalLines:0}", TextColor);
 			dc.DrawText(label, new Point(plot.Left - label.Width - 6, y - label.Height / 2));
 		}
 
@@ -68,11 +70,11 @@ public sealed class HistoryChart : FrameworkElement
 		DrawTimeAxis(dc, plot, first, span);
 
 		foreach (ChartSeries series in _series)
-			dc.DrawGeometry(null, FrozenPen(series.Color, 1.5), BuildLine(series, plot, first, span, top));
+			dc.DrawGeometry(null, FrozenPen(series.Color, 1.5), BuildLine(series, plot, first, span, range));
 	}
 
 	// One averaged point per pixel column, so days of samples stay readable and cheap to draw.
-	private StreamGeometry BuildLine(ChartSeries series, Rect plot, DateTimeOffset first, double span, double top)
+	private StreamGeometry BuildLine(ChartSeries series, Rect plot, DateTimeOffset first, double span, double range)
 	{
 		var geometry = new StreamGeometry();
 		double gap = Math.Max(GapSeconds, span / plot.Width * 2);
@@ -88,7 +90,7 @@ public sealed class HistoryChart : FrameworkElement
 			if (count == 0)
 				return;
 
-			var point = new Point(plot.Left + columnSeconds / span * plot.Width, plot.Bottom - sum / count / top * plot.Height);
+			var point = new Point(plot.Left + columnSeconds / span * plot.Width, plot.Bottom - Math.Max(0, sum / count - Minimum) / range * plot.Height);
 			if (drawing && columnSeconds - previousSeconds <= gap)
 			{
 				context.LineTo(point, true, false);

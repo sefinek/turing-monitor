@@ -59,7 +59,14 @@ public partial class MainWindow
 
 		// A restart can follow a factory reset, which also resets the lighting.
 		if (line == "BOOT")
-			Dispatcher.BeginInvoke(() => lightingPanel.RequestConfig());
+			Dispatcher.BeginInvoke(() =>
+			{
+				lightingPanel.RequestConfig();
+				_service.SendFanCommand(FanStats.Request);
+			});
+
+		if (FanStats.TryParse(line) is { } stats)
+			Dispatcher.BeginInvoke(() => ShowFanStats(stats));
 
 		if (RgbConfig.TryParse(line) is { } rgb)
 			Dispatcher.BeginInvoke(() => lightingPanel.ShowConfig(rgb));
@@ -85,7 +92,10 @@ public partial class MainWindow
 	private void ApplyFanSettings(MonitorSettings settings)
 	{
 		if (_service.ConfigureFans(settings))
+		{
 			ResetFirmware();
+			ResetFanStats();
+		}
 	}
 
 	private void ShowSerialHistory(IReadOnlyList<FanSample> samples)
@@ -102,6 +112,10 @@ public partial class MainWindow
 	{
 		lblFirmware.Text = FanFirmware.Describe(version);
 		lblFirmware.Foreground = FanFirmware.IsCompatible(version) ? Brushes.LimeGreen : Brushes.Orange;
+
+		// Covers a controller connected without restarting, which sends no BOOT line.
+		if (FanFirmware.IsCompatible(version) && !pnlFanStats.IsEnabled)
+			_service.SendFanCommand(FanStats.Request);
 	}
 
 	private void ResetFirmware()
@@ -124,6 +138,8 @@ public partial class MainWindow
 			_historyDownload?.Cancel();
 			_historyWindow = null;
 		};
+		_historyWindow.ShowStats(_fanStats);
+		_service.SendFanCommand(FanStats.Request);
 		_historyWindow.Show();
 	}
 
