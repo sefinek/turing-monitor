@@ -256,9 +256,12 @@ public partial class LightingPanel
 			    MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
 			return;
 
+		bool wasActive = _presets.Active is { } active && LightingPresetLibrary.SameName(active.Name, name);
 		_presets.Delete(name);
-		_presets.Follow(_rgbMode);
 		ShowRgbPresets();
+		// The fans would otherwise keep playing the deleted colors under the name of the built-in preset.
+		if (wasActive && _rgbMode is { } mode)
+			SelectRgbPreset(mode.Name);
 	}
 
 	private void btnRgbPresetRestore_Click(object sender, RoutedEventArgs e)

@@ -65,10 +65,10 @@ public static class RgbCatalog
 		new("temppulse", "Thermal pulse", "Breathes in the color of the temperature.", RgbUses.Speed, RgbEffects.TemperaturePulse),
 
 		new("rainbow", "Rainbow", "All colors rotating around the fans.", Rotating),
-		new("doublerainbow", "Double rainbow", "Two full spectrums chasing each other.", Rotating, RgbEffects.DoubleRainbow),
+		new("doublerainbow", "Double rainbow", "A rotating rainbow with the colors packed twice as tightly.", Rotating, RgbEffects.DoubleRainbow),
 		new("rainbowbreathe", "Rainbow breathing", "A rotating spectrum which fades in and out.", Rotating, RgbEffects.RainbowBreathing),
 		new("rainbowcomet", "Rainbow comet", "A comet which keeps changing its color.", Rotating, RgbEffects.RainbowComet),
-		new("rainbowchase", "Rainbow chase", "Every fourth LED in its own color, moving.", Rotating, RgbEffects.RainbowChase),
+		new("rainbowchase", "Rainbow chase", "Every fourth LED lit, moving and shifting through the colors.", Rotating, RgbEffects.RainbowChase),
 		new("rainbowwipe", "Rainbow wipe", "Each color paints over the previous one.", Rotating, RgbEffects.RainbowWipe),
 		new("confetti", "Confetti", "Colorful sparks over a background color.", RgbUses.Color2 | RgbUses.Speed, RgbEffects.Confetti),
 		new("wave", "Wave", "A smooth wave of two colors.", Moving, RgbEffects.Wave, Color2: "00ffff"),
@@ -101,17 +101,18 @@ public static class RgbCatalog
 		new("Nebula", "plasma", "8000ff", "000830", 30, 0),
 		new("Sunset", "fade", "ff3000", "ff0060", 20, 0),
 		new("Sakura", "twinkle", "ffffff", "ff2060", 35, 0),
-		new("Meteor", "comet", "ffffff", "000040", 60, 2),
+		new("Meteor", "meteor", "ffffff", "000040", 60, 0),
 		new("Starry night", "twinkle", "ffffff", "000030", 45, 0),
 		new("Matrix", "meteor", "00ff30", "001000", 45, 0),
 		new("Ice", "twincomets", "c0f0ff", "001850", 40, 0),
 		new("Toxic", "pinwheel", "60ff00", "200040", 35, 0),
-		new("Gold rush", "twincomets","ffa000", "180800", 45, 0),
+		new("Gold rush", "twincomets", "ffa000", "180800", 45, 0),
 		new("Blood moon", "heartbeat", "ff0800", "000000", 35, 0),
 		new("Fireplace", "candle", "ff2000", "ff8000", 45, 0),
 		new("Deep sea", "candle", "0010ff", "00c0a0", 25, 0),
 		new("Warm white", "static", "ff9030", "000000", 50, 0),
 		new("Christmas", "duel", "ff0000", "00ff00", 45, 0),
-		new("Red alert", "duel", "ff0000", "ff3000", 75, 2)
+		new("Red alert", "duel", "ff0000", "ff7000", 75, 2),
+		new("UFO", "chase", "40ff00", "002018", 55, 0)
 	];
 }
