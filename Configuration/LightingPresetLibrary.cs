@@ -5,7 +5,7 @@ namespace TuringMonitor.Configuration;
 // The built-in presets with the user's changes, and the user's own ones. Every change is stored at once.
 public sealed class LightingPresetLibrary(MonitorSettings settings, Action<MonitorSettings> save)
 {
-	public static readonly IReadOnlyList<LightingPreset> BuiltIn = [.. RgbCatalog.Modes.Select(m => m.ToPreset()), .. RgbCatalog.Themes];
+	private static readonly IReadOnlyList<LightingPreset> BuiltIn =[.. RgbCatalog.Modes.Select(m => m.ToPreset()), .. RgbCatalog.Themes];
 
 	public IReadOnlyList<LightingPreset> Own => settings.LightingPresets;
 

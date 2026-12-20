@@ -4,6 +4,7 @@
         xmlns:rendering="clr-namespace:TuringMonitor.Rendering"
         xmlns:charts="clr-namespace:TuringMonitor.Charts"
         xmlns:lighting="clr-namespace:TuringMonitor.Lighting"
+        xmlns:theme="clr-namespace:TuringMonitor.Theme"
         Title="Turing Monitor" Icon="/app.ico" Height="790" Width="1300" MinHeight="600" MinWidth="1000"
         WindowStartupLocation="CenterScreen" WindowStyle="None"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
@@ -46,7 +47,7 @@
 					        ToolTip="Live readings" AutomationProperties.Name="Live readings">
 						<TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
 					</Button>
-					<Button x:Name="btnFolder" Style="{StaticResource CaptionButton}" Click="btnFolder_Click"
+					<Button Style="{StaticResource CaptionButton}" Click="btnFolder_Click"
 					        ToolTip="Open data folder" AutomationProperties.Name="Open data folder">
 						<TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
 					</Button>
@@ -54,10 +55,10 @@
 					        ToolTip="Settings" AutomationProperties.Name="Settings">
 						<TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
 					</Button>
-					<Button x:Name="btnMin" Style="{StaticResource CaptionButton}" Click="btnMin_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
+					<Button Style="{StaticResource CaptionButton}" Click="btnMin_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
 						<TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 					</Button>
-					<Button x:Name="btnClose" Style="{StaticResource CloseButton}" Click="btnClose_Click" ToolTip="Close" AutomationProperties.Name="Close">
+					<Button Style="{StaticResource CloseButton}" Click="btnClose_Click" ToolTip="Close" AutomationProperties.Name="Close">
 						<TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 					</Button>
 				</StackPanel>
@@ -173,7 +174,7 @@
 
 			<Grid x:Name="settingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910"
 			      KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
-				<Border Width="860" MaxHeight="690" Margin="16" HorizontalAlignment="Center"
+				<Border Width="976" MaxHeight="720" Margin="12" HorizontalAlignment="Center"
 				        CornerRadius="16" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
 				        BorderThickness="1" RenderTransformOrigin="0.5,0.5">
 					<Border.RenderTransform>
@@ -201,7 +202,7 @@
 					</Border.Style>
 					<Grid>
 						<Grid.ColumnDefinitions>
-							<ColumnDefinition Width="172" />
+							<ColumnDefinition Width="216" />
 							<ColumnDefinition Width="*" />
 						</Grid.ColumnDefinitions>
 						<Grid.RowDefinitions>
@@ -210,7 +211,7 @@
 						</Grid.RowDefinitions>
 
 						<Border Grid.RowSpan="2" Background="#11141B" CornerRadius="15,0,0,15" />
-						<TextBlock Text="Settings" Height="58" Margin="23,0,0,0" Padding="0,17,0,0" VerticalAlignment="Top"
+						<TextBlock Text="Settings" Height="58" Margin="27,0,0,0" Padding="0,17,0,0" VerticalAlignment="Top"
 						           FontSize="{StaticResource HeadingFontSize}" FontWeight="Bold" />
 
 						<TabControl x:Name="tabSettings" Grid.ColumnSpan="2" Style="{StaticResource SettingsTabs}">
@@ -297,15 +298,14 @@
 							<TabItem Header="Fan Controller" Style="{StaticResource SettingsTab}">
 								<TabItem.Tag>
 									<DataTemplate>
-										<TextBlock Text="&#xE9CA;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+										<theme:IconView Data="{StaticResource IconTemperature}" HorizontalAlignment="Left" />
 									</DataTemplate>
 								</TabItem.Tag>
 								<StackPanel Style="{StaticResource SettingsPage}">
-									<TextBlock Text="CONNECTION" Style="{StaticResource SectionLabel}" />
 									<Border Style="{StaticResource SettingsCard}" Padding="14">
 										<StackPanel>
 											<TextBlock TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}">
-												<Run Text="ESP32 firmware and hardware of a laptop cooling pad with three PWM ARGB fans:" />
+												<Run Text="DIY laptop cooling pad with ARGB fans. Select the COM port of the connected ESP32 microcontroller." />
 												<LineBreak />
 												<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/esp32-cooling-pad" Click="lnkExternal_Click">github.com/sefinek/esp32-cooling-pad</Hyperlink>
 											</TextBlock>
@@ -327,6 +327,9 @@
 										<TabItem Header="Cooling" Style="{StaticResource SubTab}">
 											<StackPanel>
 												<Border Style="{StaticResource SettingsCard}" Padding="14">
+													<charts:FanPreview x:Name="fanSpeedPreview" AutomationProperties.Name="Fan speeds" Height="150" ShowRpm="True" />
+												</Border>
+												<Border Style="{StaticResource SettingsCard}" Padding="14">
 													<StackPanel>
 														<TextBlock Text="Drag, or use PgUp, PgDn and arrows. Higher of CPU and GPU, fans stop at 35° and below."
 														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" Margin="0,0,0,10" />
@@ -342,12 +345,23 @@
 										</TabItem>
 										<TabItem Header="Wi-Fi" Style="{StaticResource SubTab}">
 											<StackPanel>
-												<Border x:Name="cardWifi" Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardWifi_IsVisibleChanged">
+												<Border Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardWifi_IsVisibleChanged">
 													<StackPanel>
-														<TextBlock Text="NETWORK NAME (2.4 GHz)" Style="{StaticResource SectionLabel}" />
-														<TextBox x:Name="txtWifiSsid" AutomationProperties.Name="Wi-Fi network name" Style="{StaticResource ModernTextBox}" MaxLength="32" Margin="0,0,0,10" />
-														<TextBlock Text="PASSWORD" Style="{StaticResource SectionLabel}" />
-														<PasswordBox x:Name="txtWifiPassword" AutomationProperties.Name="Wi-Fi password" Style="{StaticResource ModernPasswordBox}" MaxLength="63" Margin="0,0,0,10" />
+														<Grid Margin="0,0,0,10">
+															<Grid.ColumnDefinitions>
+																<ColumnDefinition Width="*" />
+																<ColumnDefinition Width="12" />
+																<ColumnDefinition Width="*" />
+															</Grid.ColumnDefinitions>
+															<StackPanel Grid.Column="0">
+																<TextBlock Text="NETWORK NAME (2.4 GHz)" Style="{StaticResource SectionLabel}" />
+																<TextBox x:Name="txtWifiSsid" AutomationProperties.Name="Wi-Fi network name" Style="{StaticResource ModernTextBox}" MaxLength="32" />
+															</StackPanel>
+															<StackPanel Grid.Column="2">
+																<TextBlock Text="PASSWORD" Style="{StaticResource SectionLabel}" />
+																<PasswordBox x:Name="txtWifiPassword" AutomationProperties.Name="Wi-Fi password" Style="{StaticResource ModernPasswordBox}" MaxLength="63" />
+															</StackPanel>
+														</Grid>
 														<TextBlock x:Name="lblWifiStatus" Margin="0,0,0,10" TextWrapping="Wrap"
 														           Text="The credentials are stored on the controller."
 														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
@@ -425,12 +439,7 @@
 							<TabItem Header="Date &amp; Time" Style="{StaticResource SettingsTab}">
 								<TabItem.Tag>
 									<DataTemplate>
-										<Viewbox Width="16" Height="16" HorizontalAlignment="Left">
-											<Canvas Width="24" Height="24">
-												<Path Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
-												      Data="F1 M19 4h-2V3a1 1 0 0 0-2 0v1H9V3a1 1 0 0 0-2 0v1H5a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3m1 15a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7h16Zm0-9H4V7a1 1 0 0 1 1-1h2v1a1 1 0 0 0 2 0V6h6v1a1 1 0 0 0 2 0V6h2a1 1 0 0 1 1 1Z" />
-											</Canvas>
-										</Viewbox>
+										<theme:IconView Data="{StaticResource IconCalendar}" HorizontalAlignment="Left" />
 									</DataTemplate>
 								</TabItem.Tag>
 								<StackPanel Style="{StaticResource SettingsPage}">
@@ -474,14 +483,7 @@
 							<TabItem Header="Network" Style="{StaticResource SettingsTab}">
 								<TabItem.Tag>
 									<DataTemplate>
-										<Viewbox Width="16" Height="16" HorizontalAlignment="Left">
-											<Canvas Width="24" Height="24">
-												<Path Stroke="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
-												      StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-												      StrokeLineJoin="Round"
-												      Data="M6 9a6 6 0 1 0 12 0A6 6 0 0 0 6 9 M12 3q2 .5 2 6c0 5.5-.667 5.667-2 6m0-12q-2 .5-2 6c0 5.5.667 5.667 2 6M6 9h12M3 20h7m4 0h7m-11 0a2 2 0 1 0 4 0a2 2 0 0 0-4 0m2-5v3" />
-											</Canvas>
-										</Viewbox>
+										<theme:IconView Data="{StaticResource IconNetwork}" StrokeThickness="2" HorizontalAlignment="Left" />
 									</DataTemplate>
 								</TabItem.Tag>
 								<StackPanel Style="{StaticResource SettingsPage}">
@@ -513,12 +515,7 @@
 							<TabItem Header="Photos" Style="{StaticResource SettingsTab}">
 								<TabItem.Tag>
 									<DataTemplate>
-										<Viewbox Width="16" Height="16" HorizontalAlignment="Left">
-											<Canvas Width="24" Height="24">
-												<Path Fill="{Binding Path=(TextElement.Foreground), RelativeSource={RelativeSource AncestorType=ContentPresenter}}"
-												      Data="F1 M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm0-2h14V5H5zm1-2h12l-3.75-5l-3 4L9 13zm-1 2V5z" />
-											</Canvas>
-										</Viewbox>
+										<theme:IconView Data="{StaticResource IconPhoto}" HorizontalAlignment="Left" />
 									</DataTemplate>
 								</TabItem.Tag>
 								<StackPanel Style="{StaticResource SettingsPage}">
@@ -531,7 +528,7 @@
 													<ColumnDefinition Width="Auto" />
 												</Grid.ColumnDefinitions>
 												<TextBox Grid.Column="0" x:Name="txtPhotoFolder" AutomationProperties.Name="Photo folder" Style="{StaticResource ModernTextBox}" />
-												<Button Grid.Column="1" x:Name="btnPhotoFolder" Style="{StaticResource GhostButton}"
+												<Button Grid.Column="1" Style="{StaticResource GhostButton}"
 												        MinWidth="88" Margin="8,0,0,0" Content="Browse" Click="btnPhotoFolder_Click" />
 											</Grid>
 											<TextBlock Text="Leave empty to show the built-in cat."
@@ -583,7 +580,7 @@
 							<TabItem Header="About" x:Name="tabAbout" Style="{StaticResource SettingsTab}">
 								<TabItem.Tag>
 									<DataTemplate>
-										<TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
+										<theme:IconView Data="{StaticResource IconAbout}" GridSize="512" HorizontalAlignment="Left" />
 									</DataTemplate>
 								</TabItem.Tag>
 								<StackPanel Style="{StaticResource SettingsPage}">
@@ -671,7 +668,7 @@
 													<ColumnDefinition Width="10" />
 													<ColumnDefinition Width="*" />
 												</Grid.ColumnDefinitions>
-												<Button Grid.Column="0" x:Name="btnCopyInfo" Style="{StaticResource GhostButton}"
+												<Button Grid.Column="0" Style="{StaticResource GhostButton}"
 												        Content="Copy info" Click="btnCopyInfo_Click" />
 												<Button Grid.Column="2" Style="{StaticResource GhostButton}"
 												        Content="Data folder" Click="btnFolder_Click" />
@@ -686,7 +683,7 @@
 							</TabItem>
 						</TabControl>
 
-						<Button x:Name="btnSettingsClose" Grid.Column="1" Style="{StaticResource CaptionButton}" Width="34"
+						<Button Grid.Column="1" Style="{StaticResource CaptionButton}" Width="34"
 						        Height="30" Margin="0,14,12,0" HorizontalAlignment="Right" VerticalAlignment="Top"
 						        Click="btnSettingsClose_Click" ToolTip="Close" AutomationProperties.Name="Close settings"
 						        WindowChrome.IsHitTestVisibleInChrome="True">

@@ -34,6 +34,16 @@ public sealed class FanController(string port, string curve, string ntpServers, 
 
 	public void Dispose()
 	{
+		try
+		{
+			// The controller would keep printing readings, which pile up unread on the serial adapter.
+			_serial?.Write("quiet\n");
+		}
+		catch (Exception ex) when (ex is IOException or InvalidOperationException or UnauthorizedAccessException or TimeoutException)
+		{
+			AppLog.Debug("Stopping the fan controller readings failed", ex);
+		}
+
 		Close();
 	}
 
@@ -45,9 +55,16 @@ public sealed class FanController(string port, string curve, string ntpServers, 
 
 		try
 		{
-			SerialPort serial = _serial ?? Open();
+			// Talking starts a tick later, so the leftovers of an earlier session can arrive and be discarded.
+			if (_serial is not { } serial)
+			{
+				Open();
+				return null;
+			}
+
 			if (_greet)
 			{
+				serial.DiscardInBuffer();
 				serial.Write("hello\n");
 				_greet = false;
 			}
@@ -91,7 +108,7 @@ public sealed class FanController(string port, string curve, string ntpServers, 
 		return Environment.TickCount64 - _statusTime < StatusTimeoutMs ? _status : null;
 	}
 
-	private SerialPort Open()
+	private void Open()
 	{
 		// DTR and RTS stay off, otherwise the ESP32 auto-reset circuit can restart the board.
 		var serial = new SerialPort(port, BaudRate) { DtrEnable = false, RtsEnable = false, WriteTimeout = 500, ReadBufferSize = ReadBufferSize };
@@ -110,7 +127,6 @@ public sealed class FanController(string port, string curve, string ntpServers, 
 		_greet = true;
 		_firmware = null;
 		_openedAt = Environment.TickCount64;
-		return serial;
 	}
 
 	private void Close()

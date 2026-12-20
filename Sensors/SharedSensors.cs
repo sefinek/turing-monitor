@@ -3,7 +3,7 @@ namespace TuringMonitor.Sensors;
 // One hardware session for every consumer: closing one LibreHardwareMonitor instance can break another.
 public sealed class SharedSensors : IDisposable
 {
-	private readonly object _gate = new();
+	private readonly Lock _gate = new();
 	private bool _disposed;
 	private SensorHub? _hub;
 	private SystemStats? _last;

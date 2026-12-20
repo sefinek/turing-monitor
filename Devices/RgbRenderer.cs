@@ -6,7 +6,7 @@ namespace TuringMonitor.Devices;
 // A null effect is the rainbow built into the controller.
 public sealed record RgbFrame(RgbEffect? Effect, int Color, int Color2, int Direction, int Count, int Temperature)
 {
-	public const int RainbowPeriod = 3600;
+	private const int RainbowPeriod = 3600;
 	// Even, so whatever alternates between cycles stays in order when the counter wraps.
 	public const float CycleWrap = 1000f;
 

@@ -6,7 +6,7 @@ namespace TuringMonitor.Devices;
 // Time servers of the fan controller, stored and sent as "host1 host2 host3".
 public static partial class NtpServers
 {
-	public const int MaxCount = 3;
+	private const int MaxCount = 3;
 
 	private const string Poland = "tempus1.gum.gov.pl tempus2.gum.gov.pl ntp.task.gda.pl";
 	private const string Worldwide = "pool.ntp.org time.google.com time.cloudflare.com";

@@ -19,7 +19,7 @@ public sealed class MonitorService : IDisposable
 	private const int PhotoStepMs = 1000;
 	private const int PhotoSeconds = 60;
 	private const int ReconnectDelayMs = 5000;
-	private readonly object _gate = new();
+	private readonly Lock _gate = new();
 
 	private readonly DashboardRenderer _renderer = new();
 	private volatile int _brightness;
@@ -64,6 +64,8 @@ public sealed class MonitorService : IDisposable
 	public event Action<Bitmap>? FrameRendered;
 	public event Action<SystemStats>? StatsUpdated;
 	public event Action<string>? FanLineReceived;
+
+	public FanStatus? FanStatus => _fans.Status;
 
 	public bool SendFanCommand(string command)
 	{

@@ -18,7 +18,7 @@ public sealed partial record RgbConfig(string Mode, string Color, string Color2,
 	// Plays the steps of the stored RgbEffect.
 	public const string EffectMode = "effect";
 
-	public static readonly string[] Modes = ["off", "rainbow", EffectMode];
+	private static readonly string[] Modes =["off", "rainbow", EffectMode];
 
 	public static RgbConfig? TryParse(string line)
 	{

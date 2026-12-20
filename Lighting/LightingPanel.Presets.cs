@@ -53,9 +53,9 @@ public partial class LightingPanel
 
 	private void btnRgbCategory_Click(object sender, RoutedEventArgs e)
 	{
-		_rgbCategory = sender == btnRgbCategoryRgb ? RgbCategory.Rgb
-			: sender == btnRgbCategoryArgb ? RgbCategory.Argb
-			: sender == btnRgbCategoryThemes ? RgbCategory.Themes
+		_rgbCategory = ReferenceEquals(sender, btnRgbCategoryRgb) ? RgbCategory.Rgb
+			: ReferenceEquals(sender, btnRgbCategoryArgb) ? RgbCategory.Argb
+			: ReferenceEquals(sender, btnRgbCategoryThemes) ? RgbCategory.Themes
 			: RgbCategory.Mine;
 		_rgbCategoryShown = true;
 		ShowRgbPresets();

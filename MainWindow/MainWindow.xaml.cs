@@ -41,7 +41,8 @@ public partial class MainWindow : Window
 
 		InitializeComponent();
 		AppLog.Debug($"Startup: window markup loaded in {timer.ElapsedMilliseconds} ms");
-		lightingPanel.Initialize(_settings, _service.SendFanCommand, () => _lastStats);
+		lightingPanel.Initialize(_settings, _service.SendFanCommand, () => _lastStats, () => _service.FanStatus);
+		fanSpeedPreview.Fans = () => _service.FanStatus;
 		WatchSettingsForm();
 
 		UiLogTarget.Logged += OnLog;

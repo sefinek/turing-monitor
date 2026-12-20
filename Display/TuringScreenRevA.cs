@@ -6,7 +6,7 @@ namespace TuringMonitor.Display;
 
 public sealed class TuringScreenRevA(string comPort = "AUTO", int displayWidth = 320, int displayHeight = 480) : IDisposable
 {
-	private readonly object _ioLock = new();
+	private readonly Lock _ioLock = new();
 	private byte[] _regionBuffer = [];
 	private SerialPort? _serial;
 

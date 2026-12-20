@@ -101,12 +101,14 @@ public partial class MainWindow
 	private void ShowFirmware(SemanticVersion version)
 	{
 		lblFirmware.Text = FanFirmware.Describe(version);
-		lblFirmware.Foreground = FanFirmware.IsCompatible(version) ? Brushes.LimeGreen : Brushes.Orange;	}
+		lblFirmware.Foreground = FanFirmware.IsCompatible(version) ? Brushes.LimeGreen : Brushes.Orange;
+	}
 
 	private void ResetFirmware()
 	{
 		lblFirmware.Text = $"Firmware: not connected. This app needs version {FanFirmware.RequiredVersion}.";
-		lblFirmware.Foreground = (Brush)FindResource("MutedBrush");	}
+		lblFirmware.Foreground = (Brush)FindResource("MutedBrush");
+	}
 
 	private void btnFanHistory_Click(object sender, RoutedEventArgs e)
 	{

@@ -273,6 +273,12 @@ public partial class MainWindow
 		tabSettings.AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, _) => UpdateSaveButton()));
 		tabSettings.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => UpdateSaveButton()), true);
 		fanCurveEditor.PointsChanged += UpdateSaveButton;
+		tabSettings.SelectionChanged += (_, e) =>
+		{
+			// The pages share one scroll viewer, and combo boxes inside them raise this event too.
+			if (ReferenceEquals(e.OriginalSource, tabSettings))
+				(tabSettings.Template?.FindName("pageScroll", tabSettings) as ScrollViewer)?.ScrollToTop();
+		};
 	}
 
 	private void UpdateSaveButton()

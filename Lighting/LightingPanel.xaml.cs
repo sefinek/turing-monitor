@@ -47,8 +47,9 @@ public partial class LightingPanel : UserControl
 	}
 
 	// Has to be called before the panel is shown.
-	public void Initialize(MonitorSettings settings, Func<string, bool> send, Func<SystemStats?> stats)
+	public void Initialize(MonitorSettings settings, Func<string, bool> send, Func<SystemStats?> stats, Func<FanStatus?> fans)
 	{
+		rgbPreview.Fans = fans;
 		_presets = new LightingPresetLibrary(settings, SettingsStore.Save);
 		_send = send;
 		_stats = stats;
@@ -227,7 +228,7 @@ public partial class LightingPanel : UserControl
 		if (txtRgbColor is null)
 			return;
 
-		_rgbSlot = sender == btnRgbColor2 ? 1 : 0;
+		_rgbSlot = ReferenceEquals(sender, btnRgbColor2) ? 1 : 0;
 		txtRgbColor.Text = _rgbColors[_rgbSlot];
 	}
 
