@@ -14,6 +14,15 @@ public sealed class RgbConfigTests
 	}
 
 	[TestMethod]
+	public void ReadsAndSendsTheColorOrder()
+	{
+		RgbConfig? config = RgbConfig.TryParse("RGB mode=rainbow color=0000ff color2=000000 speed=50 direction=0 brightness=50 count=8 effect=00000000 order=rgb");
+
+		Assert.AreEqual("rgb", config?.Order);
+		Assert.EndsWith(" count 8 order brg", RgbConfig.BuildCommand("rainbow", "0000ff", "000000", 50, 0, 50, "8", order: "brg")!);
+	}
+
+	[TestMethod]
 	public void BuildsCommand()
 	{
 		Assert.AreEqual("rgb rainbow FF8800 color2 0000ff speed 100 direction 2 brightness 100 count 30",

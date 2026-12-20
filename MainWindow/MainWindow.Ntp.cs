@@ -1,6 +1,5 @@
 using System.Windows.Controls;
 using TuringMonitor.Devices;
-using TuringMonitor.Logging;
 
 namespace TuringMonitor;
 
@@ -14,16 +13,16 @@ public partial class MainWindow
 	}
 
 	// The default is not stored, so it keeps following the region.
-	private void ReadNtpServers()
+	// An invalid list keeps the previous one.
+	private string ReadNtpServers()
 	{
 		if (string.IsNullOrWhiteSpace(txtNtpServers.Text))
-			_settings.NtpServers = "";
-		else if (NtpServers.TryNormalize(txtNtpServers.Text, out string servers))
-			_settings.NtpServers = servers == NtpServers.Default ? "" : servers;
-		else
-			AppLog.Warn("Invalid time server list, the previous one is kept");
+			return "";
 
-		LoadNtpServers();
+		if (!NtpServers.TryNormalize(txtNtpServers.Text, out string servers))
+			return _settings.NtpServers;
+
+		return servers == NtpServers.Default ? "" : servers;
 	}
 
 	private void txtNtpServers_TextChanged(object sender, TextChangedEventArgs e)

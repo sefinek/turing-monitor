@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
 using TuringMonitor.Devices;
@@ -19,22 +20,25 @@ public sealed class ColorPicker : FrameworkElement
 	private double _hue;
 	private double _saturation;
 	private bool _dragging;
+	private bool _stepping;
 
 	public ColorPicker()
 	{
 		Cursor = Cursors.Cross;
+		Focusable = true;
+		SetResourceReference(FocusVisualStyleProperty, "KeyboardFocus");
 		Show(RgbColor.Default);
 	}
 
 	public event Action<string>? ColorChanged;
 
-	// Raised once when the mouse is released, so the controller is not written while dragging.
+	// Raised once when the mouse or the arrow key is released, so the controller is not written meanwhile.
 	public event Action? ColorPicked;
 
 	public void Show(string color)
 	{
 		// The rounded value being dragged would move the marker under the mouse.
-		if (_dragging || !RgbColor.TryGetHueSaturation(color, out double hue, out double saturation))
+		if (_dragging || _stepping || !RgbColor.TryGetHueSaturation(color, out double hue, out double saturation))
 			return;
 
 		_hue = hue;
@@ -55,6 +59,7 @@ public sealed class ColorPicker : FrameworkElement
 
 	protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
 	{
+		Focus();
 		_dragging = CaptureMouse();
 		Pick(e.GetPosition(this));
 		e.Handled = true;
@@ -85,11 +90,62 @@ public sealed class ColorPicker : FrameworkElement
 		if (ActualWidth <= 0 || ActualHeight <= 0)
 			return;
 
+		Select(mouse.X / ActualWidth * 360, 1 - mouse.Y / ActualHeight);
+	}
+
+	private void Select(double hue, double saturation)
+	{
 		// 360 would be shown at the left edge again.
-		_hue = Math.Clamp(mouse.X / ActualWidth * 360, 0, 359.9);
-		_saturation = Math.Clamp(1 - mouse.Y / ActualHeight, 0, 1);
+		_hue = Math.Clamp(hue, 0, 359.9);
+		_saturation = Math.Clamp(saturation, 0, 1);
 		InvalidateVisual();
 		ColorChanged?.Invoke(RgbColor.FromHueSaturation(_hue, _saturation));
+	}
+
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		base.OnKeyDown(e);
+
+		(double hue, double saturation) = e.Key switch
+		{
+			Key.Left => (-3.0, 0.0),
+			Key.Right => (3.0, 0.0),
+			Key.Up => (0.0, 0.05),
+			Key.Down => (0.0, -0.05),
+			_ => (0.0, 0.0)
+		};
+		if (hue == 0 && saturation == 0)
+			return;
+
+		_stepping = true;
+		Select(_hue + hue, _saturation + saturation);
+		e.Handled = true;
+	}
+
+	protected override void OnKeyUp(KeyEventArgs e)
+	{
+		base.OnKeyUp(e);
+		EndStepping();
+	}
+
+	protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+	{
+		base.OnLostKeyboardFocus(e);
+		EndStepping();
+	}
+
+	protected override AutomationPeer OnCreateAutomationPeer()
+	{
+		return new FrameworkElementAutomationPeer(this);
+	}
+
+	private void EndStepping()
+	{
+		if (!_stepping)
+			return;
+
+		_stepping = false;
+		ColorPicked?.Invoke();
 	}
 
 	private static LinearGradientBrush Gradient(Point end, params Color[] colors)

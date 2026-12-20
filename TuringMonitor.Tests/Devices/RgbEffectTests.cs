@@ -22,7 +22,7 @@ public sealed class RgbEffectTests
 	{
 		var step = new RgbEffectStep(60000, "sparkle", "ffffff", "ffffff", "steady", 16, -16, 32);
 		var effect = new RgbEffect(Enumerable.Repeat(step, RgbEffect.MaxSteps).ToArray());
-		string? command = RgbConfig.BuildCommand(RgbConfig.EffectMode, "ffffff", "ffffff", 100, 2, 100, "100", effect);
+		string? command = RgbConfig.BuildCommand(RgbConfig.EffectMode, "ffffff", "ffffff", 100, 2, 100, "100", effect, "grb");
 
 		Assert.IsNotNull(command);
 		Assert.IsLessThan(ControllerCommandSize, command.Length);

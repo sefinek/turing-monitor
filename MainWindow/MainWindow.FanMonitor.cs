@@ -16,7 +16,7 @@ public partial class MainWindow
 {
 	private const int MaxFanLines = 200;
 	private const int MaxPausedFanLines = 2000;
-	private const string FanDisabledMessage = "The fan controller is off. Select its port and save.";
+	internal const string FanDisabledMessage = "The fan controller is off. Select its port and save.";
 
 	private readonly Queue<string> _fanLines = new();
 	private int _linesSinceRebuild;
@@ -59,14 +59,12 @@ public partial class MainWindow
 
 		// A restart can follow a factory reset, which also resets the lighting.
 		if (line == "BOOT")
-			Dispatcher.BeginInvoke(() =>
-			{
-				if (cardRgb.IsVisible)
-					SendRgbCommand(RgbConfig.Request);
-			});
+			Dispatcher.BeginInvoke(() => lightingPanel.RequestConfig());
 
 		if (RgbConfig.TryParse(line) is { } rgb)
-			Dispatcher.BeginInvoke(() => ShowRgbConfig(rgb));
+			Dispatcher.BeginInvoke(() => lightingPanel.ShowConfig(rgb));
+		else if (line.StartsWith(RgbConfig.Rejected, StringComparison.Ordinal))
+			Dispatcher.BeginInvoke(() => lightingPanel.ShowRejected());
 
 		if (FanFirmware.TryParse(line) is { } version)
 		{
@@ -103,14 +101,12 @@ public partial class MainWindow
 	private void ShowFirmware(SemanticVersion version)
 	{
 		lblFirmware.Text = FanFirmware.Describe(version);
-		lblFirmware.Foreground = FanFirmware.IsCompatible(version) ? Brushes.LimeGreen : Brushes.Orange;
-	}
+		lblFirmware.Foreground = FanFirmware.IsCompatible(version) ? Brushes.LimeGreen : Brushes.Orange;	}
 
 	private void ResetFirmware()
 	{
 		lblFirmware.Text = $"Firmware: not connected. This app needs version {FanFirmware.RequiredVersion}.";
-		lblFirmware.Foreground = (Brush)FindResource("MutedBrush");
-	}
+		lblFirmware.Foreground = (Brush)FindResource("MutedBrush");	}
 
 	private void btnFanHistory_Click(object sender, RoutedEventArgs e)
 	{

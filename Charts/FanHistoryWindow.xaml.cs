@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Microsoft.Win32;
 using TuringMonitor.Devices;
@@ -30,6 +31,15 @@ public partial class FanHistoryWindow : Window
 		cmbRange.SelectedIndex = 0;
 		cmbRange.SelectionChanged += (_, _) => Load();
 		Loaded += (_, _) => Load();
+	}
+
+	protected override void OnSourceInitialized(EventArgs e)
+	{
+		base.OnSourceInitialized(e);
+
+		// DWMWA_USE_IMMERSIVE_DARK_MODE, the native title bar is light otherwise.
+		int enabled = 1;
+		_ = MainWindow.DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref enabled, sizeof(int));
 	}
 
 	public void ShowSamples(IReadOnlyList<FanSample> samples, string source)

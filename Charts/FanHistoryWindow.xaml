@@ -8,7 +8,7 @@
         FontFamily="Segoe UI" FontSize="{StaticResource BodyFontSize}">
 	<DockPanel Margin="16">
 		<DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-			<ComboBox x:Name="cmbRange" DockPanel.Dock="Left" Width="180" Style="{StaticResource ModernComboBox}" />
+			<ComboBox x:Name="cmbRange" AutomationProperties.Name="Time range" DockPanel.Dock="Left" Width="180" Style="{StaticResource ModernComboBox}" />
 			<Button x:Name="btnExport" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinWidth="120"
 			        Content="Export CSV" IsEnabled="False" Click="btnExport_Click" />
 			<Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" MinWidth="100" Margin="0,0,8,0"

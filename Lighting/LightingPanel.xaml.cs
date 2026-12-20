@@ -1,34 +1,20 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using TuringMonitor.Charts;
+using TuringMonitor.Configuration;
 using TuringMonitor.Devices;
+using TuringMonitor.Sensors;
 
-namespace TuringMonitor;
+namespace TuringMonitor.Lighting;
 
-public partial class MainWindow
+public partial class LightingPanel : UserControl
 {
-	private static readonly RgbModeOption[] RgbModeOptions =
-	[
-		new("off", "Off", "The lights are off."),
-		new("static", "Static","One color on all fans.", RgbUses.Color, RgbEffects.Static),
-		new("breathe", "Breathing", "Slowly fades in and out.", RgbUses.Color | RgbUses.Speed, RgbEffects.Breathing),
-		new("breathe2", "Two-color breathing", "The two colors take turns breathing.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed, RgbEffects.DuoBreathing),
-		new("heartbeat", "Heartbeat", "Two quick beats and a pause.", RgbUses.Color | RgbUses.Speed, RgbEffects.Heartbeat),
-		new("alternate", "Alternating", "Switches between the two colors.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed, RgbEffects.Alternating),
-		new("rainbow", "Rainbow", "All colors rotating around the fans.", RgbUses.Speed | RgbUses.Direction),
-		new("cycle", "Color cycle", "All fans slowly change their color together.", RgbUses.Speed, RgbEffects.ColorCycle),
-		new("wave", "Wave", "A smooth wave of two colors.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed | RgbUses.Direction, RgbEffects.Wave),
-		new("split", "Halves", "Two rotating halves.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed | RgbUses.Direction, RgbEffects.Halves),
-		new("comet", "Comet", "A rotating dot with a tail, over the second color.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed | RgbUses.Direction, RgbEffects.Comet),
-		new("chase", "Chase", "Every third LED, moving.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed | RgbUses.Direction, RgbEffects.Chase),
-		new("twinkle", "Twinkle", "Random sparks over the second color.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed, RgbEffects.Twinkle),
-		new("fire", "Fire", "Flickering flames.", RgbUses.Speed, RgbEffects.Fire),
-		new("police", "Police lights", "A light bar with fast flashes and strobes. Flashing light can be uncomfortable.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed, RgbEffects.Police),
-		new("temp", "By temperature", "From blue at 45° to red at 85°, by the higher of CPU and GPU.", RgbUses.Nothing, RgbEffects.Temperature)
-	];
+	private const int PreviewTemperature = 60;
 
 	private static readonly string[] RgbSwatches =
 		["ff0000", "ff5000", "ffb000", "ffff00", "80ff00", "00ff00", "00ff80", "00ffff", "0080ff", "0000ff", "8000ff", "ff00ff", "ff0080", "ffffff", "000000"];
@@ -40,6 +26,46 @@ public partial class MainWindow
 	private int _rgbSlot;
 	private string _rgbSent = "";
 	private bool _showingRgb;
+	private LightingPresetLibrary _presets = null!;
+	// Null when the firmware is too old to have the setting, so it is neither shown nor sent.
+	private string? _rgbOrder;
+	private Func<string, bool> _send = null!;
+	private Func<SystemStats?> _stats = null!;
+
+	public LightingPanel()
+	{
+		// The values set by the markup are not changes made by the user.
+		_showingRgb = true;
+		InitializeComponent();
+		_showingRgb = false;
+
+		IsVisibleChanged += (_, e) =>
+		{
+			if ((bool)e.NewValue)
+				RequestConfig();
+		};
+	}
+
+	// Has to be called before the panel is shown.
+	public void Initialize(MonitorSettings settings, Func<string, bool> send, Func<SystemStats?> stats)
+	{
+		_presets = new LightingPresetLibrary(settings, SettingsStore.Save);
+		_send = send;
+		_stats = stats;
+	}
+
+	public void ShowRejected()
+	{
+		// Forgotten, so the same choice can be sent again after an upload.
+		_rgbSent = "";
+		lblRgbStatus.Text = "The controller rejected these settings. Upload the current sketch to the ESP32.";
+	}
+
+	public void RequestConfig()
+	{
+		if (IsVisible)
+			SendRgbCommand(RgbConfig.Request);
+	}
 
 	private void BuildRgbChoices()
 	{
@@ -47,10 +73,13 @@ public partial class MainWindow
 			return;
 
 		ShowRgbPresets();
+		rgbPreview.State = RgbPreviewState;
+		cmbRgbOrder.ItemsSource = RgbConfig.Orders.Select(o => o.ToUpperInvariant()).ToArray();
 
 		foreach (string color in RgbSwatches)
 		{
 			var swatch = new Button { Style = (Style)FindResource("ColorSwatch"), Background = RgbBrush(color), ToolTip = color };
+			AutomationProperties.SetName(swatch, $"Color {color}");
 			swatch.Click += (_, _) =>
 			{
 				txtRgbColor.Text = color;
@@ -58,6 +87,28 @@ public partial class MainWindow
 			};
 			pnlRgbSwatches.Children.Add(swatch);
 		}
+	}
+
+	private FanPreviewState? RgbPreviewState()
+	{
+		if (_rgbMode is not { } mode || mode.Value == "off")
+			return null;
+
+		int count = int.TryParse(txtRgbCount.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int leds)
+			? Math.Clamp(leds, 1, RgbConfig.MaxCount)
+			: 8;
+		var frame = new RgbFrame(mode.Effect, RgbValue(_rgbColors[0]), RgbValue(_rgbColors[1]),
+			mode.Has(RgbUses.Direction) ? RgbDirection() : 0, count, RgbTemperature());
+		return new FanPreviewState(frame, (int)sldRgbSpeed.Value, (int)sldRgbBrightness.Value);
+	}
+
+	private int RgbTemperature()
+	{
+		if (_stats() is not { } stats)
+			return PreviewTemperature;
+
+		double temperature = Math.Max(stats.CpuTempAvailable ? stats.CpuTempC : 0, stats.GpuAvailable ? stats.GpuTempC : 0);
+		return temperature > 0 ? (int)temperature : PreviewTemperature;
 	}
 
 	private void SetRgbColors(string color, string color2)
@@ -79,11 +130,21 @@ public partial class MainWindow
 	{
 		string hex = color.Trim().TrimStart('#');
 		return hex.Length == 6 && int.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int value)
-			? new SolidColorBrush(Color.FromRgb((byte)(value >> 16), (byte)(value >> 8), (byte)value))
+			? new SolidColorBrush(RgbMediaColor(value))
 			: null;
 	}
 
-	private void ShowRgbConfig(RgbConfig config)
+	private static Color RgbMediaColor(int value)
+	{
+		return Color.FromRgb((byte)(value >> 16), (byte)(value >> 8), (byte)value);
+	}
+
+	private static int RgbValue(string color)
+	{
+		return RgbBrush(color) is SolidColorBrush brush ? brush.Color.R << 16 | brush.Color.G << 8 | brush.Color.B : 0;
+	}
+
+	public void ShowConfig(RgbConfig config)
 	{
 		// An older answer must not undo a change which is about to be sent.
 		if (_rgbSendTimer?.IsEnabled == true)
@@ -91,11 +152,14 @@ public partial class MainWindow
 
 		_showingRgb = true;
 		BuildRgbChoices();
-		RgbModeOption? option = RgbModeOptions.FirstOrDefault(m => config.Mode == RgbConfig.EffectMode
+		RgbModeOption? option = RgbCatalog.Modes.FirstOrDefault(m => config.Mode == RgbConfig.EffectMode
 			? m.Effect?.Id == config.Effect
 			: m.Value == config.Mode);
 		SetRgbMode(option);
-		FollowRgbMode(option);
+		_presets.Follow(option);
+		_rgbOrder = config.Order;
+		pnlRgbOrder.Visibility = _rgbOrder is null ? Visibility.Collapsed : Visibility.Visible;
+		cmbRgbOrder.SelectedItem = _rgbOrder?.ToUpperInvariant();
 		if (txtRgbColor.IsKeyboardFocused)
 		{
 			_rgbColors[1 - _rgbSlot] = _rgbSlot == 0 ? config.Color2 : config.Color;
@@ -118,31 +182,38 @@ public partial class MainWindow
 		_rgbConfirmed[0] = config.Color;
 		_rgbConfirmed[1] = config.Color2;
 		_rgbSent = RgbConfig.BuildCommand(config.Mode, config.Color, config.Color2, config.Speed, config.Direction,
-			config.Brightness, config.Count.ToString(), option?.Effect) ?? "";
+			config.Brightness, config.Count.ToString(), option?.Effect, config.Order) ?? "";
 		pnlRgb.IsEnabled = true;
 		lblRgbStatus.Text = option is null
 			? "The controller plays an effect from another version of the app. Pick one."
-			: "Saved on the controller.";
+			: "Saved on the controller. Changes apply immediately.";
+		ShowRgbCategoryOfActivePreset();
 		UpdateRgbPresetState();
-	}
-
-	private void cardRgb_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
-	{
-		if ((bool)e.NewValue)
-			SendRgbCommand(RgbConfig.Request);
 	}
 
 	private void SetRgbMode(RgbModeOption? mode)
 	{
 		_rgbMode = mode;
+		bool lit = mode is not null && mode.Value != "off";
 		lblRgbHint.Text = mode?.Hint ?? "";
-		pnlRgbColor.Visibility = VisibleFor(mode, RgbUses.Color);
-		pnlRgbSlots.Visibility = VisibleFor(mode, RgbUses.Color2);
-		if (mode?.Has(RgbUses.Color2) != true)
+		lblRgbKind.Text = mode?.Addressable == true ? "ARGB" : "RGB";
+		pnlRgbKind.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
+		btnRgbOff.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
+		pnlRgbLight.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
+		pnlRgbAdjust.Visibility = lit ? Visibility.Visible : Visibility.Collapsed;
+		pnlRgbColor.Visibility = mode?.Has(RgbUses.Color) == true || mode?.Has(RgbUses.Color2) == true
+			? Visibility.Visible
+			: Visibility.Collapsed;
+		bool both = mode?.Has(RgbUses.Color | RgbUses.Color2) == true;
+		pnlRgbSlots.Visibility = both ? Visibility.Visible : Visibility.Collapsed;
+		// An effect may use only the second color, so the only slot it has gets selected.
+		if (mode?.Has(RgbUses.Color) == true && !both)
 			btnRgbColor1.IsChecked = true;
+		else if (mode?.Has(RgbUses.Color2) == true && !both)
+			btnRgbColor2.IsChecked = true;
+		lblRgbColors.Text = both ? "COLORS" : mode?.Has(RgbUses.Color) == true ? "COLOR" : "BACKGROUND COLOR";
 		pnlRgbSpeed.Visibility = VisibleFor(mode, RgbUses.Speed);
 		pnlRgbDirection.Visibility = VisibleFor(mode, RgbUses.Direction);
-		pnlRgbLight.Visibility = mode is null || mode.Value == "off" ? Visibility.Collapsed : Visibility.Visible;
 	}
 
 	private static Visibility VisibleFor(RgbModeOption? mode, RgbUses uses)
@@ -158,6 +229,20 @@ public partial class MainWindow
 
 		_rgbSlot = sender == btnRgbColor2 ? 1 : 0;
 		txtRgbColor.Text = _rgbColors[_rgbSlot];
+	}
+
+	private void cmbRgbOrder_SelectionChanged(object sender, SelectionChangedEventArgs e)
+	{
+		if (_showingRgb || cmbRgbOrder.SelectedItem is not string order)
+			return;
+
+		_rgbOrder = order.ToLowerInvariant();
+		SendRgbSettings();
+	}
+
+	private void btnRgbOff_Click(object sender, RoutedEventArgs e)
+	{
+		SelectRgbPreset(RgbCatalog.Modes[0].Name);
 	}
 
 	private void sldRgbSpeed_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
@@ -247,7 +332,7 @@ public partial class MainWindow
 		string color2 = mode.Has(RgbUses.Color2) ? _rgbColors[1] : _rgbConfirmed[1];
 		int direction = mode.Has(RgbUses.Direction) ? RgbDirection() : 0;
 		if (RgbConfig.BuildCommand(mode.FirmwareMode, color, color2, (int)sldRgbSpeed.Value, direction,
-			    (int)sldRgbBrightness.Value, txtRgbCount.Text, mode.Effect) is not { } command)
+			    (int)sldRgbBrightness.Value, txtRgbCount.Text, mode.Effect, _rgbOrder) is not { } command)
 		{
 			lblRgbStatus.Text = $"Enter a color such as ff8800 and 1 to {RgbConfig.MaxCount} LEDs.";
 			return;
@@ -266,35 +351,10 @@ public partial class MainWindow
 
 	private bool SendRgbCommand(string command)
 	{
-		if (_service.SendFanCommand(command))
+		if (_send(command))
 			return true;
 
-		lblRgbStatus.Text = FanDisabledMessage;
+		lblRgbStatus.Text = MainWindow.FanDisabledMessage;
 		return false;
-	}
-
-	[Flags]
-	private enum RgbUses
-	{
-		Nothing = 0,
-		Color = 1,
-		Color2 = 2,
-		Speed = 4,
-		Direction = 8
-	}
-
-	private sealed record RgbModeOption(string Value, string Name, string Hint, RgbUses Uses = RgbUses.Nothing, RgbEffect? Effect = null)
-	{
-		public string FirmwareMode => Effect is null ? Value : RgbConfig.EffectMode;
-
-		public bool Has(RgbUses uses)
-		{
-			return (Uses & uses) == uses;
-		}
-
-		public override string ToString()
-		{
-			return Name;
-		}
 	}
 }

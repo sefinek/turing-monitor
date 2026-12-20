@@ -41,6 +41,8 @@ public partial class MainWindow : Window
 
 		InitializeComponent();
 		AppLog.Debug($"Startup: window markup loaded in {timer.ElapsedMilliseconds} ms");
+		lightingPanel.Initialize(_settings, _service.SendFanCommand, () => _lastStats);
+		WatchSettingsForm();
 
 		UiLogTarget.Logged += OnLog;
 		_service.RunningChanged += OnRunningChanged;
@@ -160,5 +162,5 @@ public partial class MainWindow : Window
 	}
 
 	[DllImport("dwmapi.dll")]
-	private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+	internal static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 }

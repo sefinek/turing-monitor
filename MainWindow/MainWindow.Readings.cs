@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Threading;
 using TuringMonitor.Logging;
 using TuringMonitor.Sensors;
 
@@ -20,12 +21,14 @@ public partial class MainWindow
 		readingsOverlay.Visibility = Visibility.Visible;
 		_readingsActive = true;
 		EnsureReadingsLoop();
+		Dispatcher.BeginInvoke(DispatcherPriority.Input, () => btnReadingsClose.Focus());
 	}
 
 	private void btnReadingsClose_Click(object sender, RoutedEventArgs e)
 	{
 		readingsOverlay.Visibility = Visibility.Collapsed;
 		_readingsActive = false;
+		btnReadings.Focus();
 	}
 
 	private void OnStatsUpdated(SystemStats stats)

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Input;
 using System.Windows.Media;
 using TuringMonitor.Devices;
@@ -25,11 +26,16 @@ public sealed class FanCurveEditor : FrameworkElement
 
 	private FanCurvePoint[] _points = FanCurve.Parse(FanCurve.Default);
 	private int _dragged = -1;
+	private int _selected;
 
 	public FanCurveEditor()
 	{
 		Cursor = Cursors.Hand;
+		Focusable = true;
+		SetResourceReference(FocusVisualStyleProperty, "KeyboardFocus");
 	}
+
+	public event Action? PointsChanged;
 
 	public IReadOnlyList<FanCurvePoint> Points
 	{
@@ -38,6 +44,7 @@ public sealed class FanCurveEditor : FrameworkElement
 		{
 			_points = value.ToArray();
 			InvalidateVisual();
+			PointsChanged?.Invoke();
 		}
 	}
 
@@ -81,6 +88,8 @@ public sealed class FanCurveEditor : FrameworkElement
 		for (int i = 0; i < _points.Length; i++)
 		{
 			Point center = ToScreen(_points[i].Temperature, _points[i].Percent);
+			if (IsKeyboardFocused && i == _selected)
+				dc.DrawEllipse(null, CurvePen, center, PointRadius * 2, PointRadius * 2);
 			dc.DrawEllipse(Brushes.White, null, center, PointRadius, PointRadius);
 			dc.DrawEllipse(PointColor, null, center, PointRadius / 2, PointRadius / 2);
 
@@ -109,6 +118,8 @@ public sealed class FanCurveEditor : FrameworkElement
 
 		if (_dragged >= 0)
 		{
+			_selected = _dragged;
+			Focus();
 			CaptureMouse();
 			InvalidateVisual();
 			e.Handled = true;
@@ -124,12 +135,68 @@ public sealed class FanCurveEditor : FrameworkElement
 		Point mouse = e.GetPosition(this);
 		int temperature = (int)Math.Round(MinTemperature + (mouse.X - plot.Left) / plot.Width * (FanCurve.MaxTemperature - MinTemperature));
 		int percent = (int)Math.Round((plot.Bottom - mouse.Y) / plot.Height * 100 / PercentStep) * PercentStep;
+		MovePoint(_dragged, temperature, percent);
+	}
 
-		// A point cannot pass its neighbors, the controller needs increasing temperatures.
-		int lowest = _dragged > 0 ? _points[_dragged - 1].Temperature + 1 : MinTemperature;
-		int highest = _dragged < _points.Length - 1 ? _points[_dragged + 1].Temperature - 1 : FanCurve.MaxTemperature;
-		_points[_dragged] = new FanCurvePoint(Math.Clamp(temperature, lowest, Math.Max(lowest, highest)), Math.Clamp(percent, 0, 100));
+	protected override void OnKeyDown(KeyEventArgs e)
+	{
+		base.OnKeyDown(e);
+
+		FanCurvePoint point = _points[_selected];
+		switch (e.Key)
+		{
+			case Key.PageUp:
+				_selected = Math.Min(_selected + 1, _points.Length - 1);
+				InvalidateVisual();
+				break;
+			case Key.PageDown:
+				_selected = Math.Max(_selected - 1, 0);
+				InvalidateVisual();
+				break;
+			case Key.Left:
+				MovePoint(_selected, point.Temperature - 1, point.Percent);
+				break;
+			case Key.Right:
+				MovePoint(_selected, point.Temperature + 1, point.Percent);
+				break;
+			case Key.Up:
+				MovePoint(_selected, point.Temperature, point.Percent + PercentStep);
+				break;
+			case Key.Down:
+				MovePoint(_selected, point.Temperature, point.Percent - PercentStep);
+				break;
+			default:
+				return;
+		}
+
+		e.Handled = true;
+	}
+
+	protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+	{
+		base.OnGotKeyboardFocus(e);
 		InvalidateVisual();
+	}
+
+	protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+	{
+		base.OnLostKeyboardFocus(e);
+		InvalidateVisual();
+	}
+
+	protected override AutomationPeer OnCreateAutomationPeer()
+	{
+		return new FrameworkElementAutomationPeer(this);
+	}
+
+	// A point cannot pass its neighbors, the controller needs increasing temperatures.
+	private void MovePoint(int index, int temperature, int percent)
+	{
+		int lowest = index > 0 ? _points[index - 1].Temperature + 1 : MinTemperature;
+		int highest = index < _points.Length - 1 ? _points[index + 1].Temperature - 1 : FanCurve.MaxTemperature;
+		_points[index] = new FanCurvePoint(Math.Clamp(temperature, lowest, Math.Max(lowest, highest)), Math.Clamp(percent, 0, 100));
+		InvalidateVisual();
+		PointsChanged?.Invoke();
 	}
 
 	protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)

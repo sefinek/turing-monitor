@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Documents;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LibreHardwareMonitor.Hardware;
@@ -33,7 +32,7 @@ public partial class MainWindow
 		imgTitleIcon.Source = icon;
 		imgAboutIcon.Source = icon;
 
-		lblVersion.Text = $"v{AppVersion}";
+		ShowVersion($"v{AppVersion}", "MutedBrush", "About");
 		lblAboutName.Text = $"Turing Monitor {AppVersion}";
 		lblUpdateStatus.Text = "System monitor for Turing Smart Screen displays.";
 		lblCopyright.Text = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright;
@@ -103,19 +102,22 @@ public partial class MainWindow
 		if (update is null)
 		{
 			lblUpdateStatus.Text = "No updates available.";
-			lblVersion.Text = $"v{AppVersion}";
-			lblVersion.Foreground = (Brush)FindResource("MutedBrush");
-			lblVersion.ToolTip = "About";
+			ShowVersion($"v{AppVersion}", "MutedBrush", "About");
 			return;
 		}
 
 		lblUpdateStatus.Text = $"Version {update.LatestVersion} is available.";
-		lblVersion.Text = $"Update available: {update.CurrentVersion} → {update.LatestVersion}";
-		lblVersion.Foreground = (Brush)FindResource("AccentBrush");
-		lblVersion.ToolTip = "Open release page";
+		ShowVersion($"Update available: {update.CurrentVersion} → {update.LatestVersion}", "AccentBrush", "Open release page");
 	}
 
-	private void lblVersion_Click(object sender, MouseButtonEventArgs e)
+	private void ShowVersion(string text, string brush, string toolTip)
+	{
+		btnVersion.Content = text;
+		btnVersion.Foreground = (Brush)FindResource(brush);
+		btnVersion.ToolTip = toolTip;
+	}
+
+	private void btnVersion_Click(object sender, RoutedEventArgs e)
 	{
 		if (_updateInfo is { ReleaseUrl: var url })
 		{
@@ -127,7 +129,7 @@ public partial class MainWindow
 		btnSettings_Click(sender, e);
 	}
 
-	private void lblGitHub_Click(object sender, MouseButtonEventArgs e)
+	private void btnGitHub_Click(object sender, RoutedEventArgs e)
 	{
 		OpenExternal(RepoUrl);
 	}

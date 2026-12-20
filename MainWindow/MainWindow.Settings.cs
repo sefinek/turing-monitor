@@ -2,8 +2,10 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net.NetworkInformation;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using TuringMonitor.Configuration;
@@ -127,12 +129,16 @@ public partial class MainWindow
 		EnsureEnvironment();
 		UpdateDateTimePreview();
 		settingsOverlay.Visibility = Visibility.Visible;
+		UpdateSaveButton();
+		// Focusable only once laid out, otherwise the keyboard stays on the window behind.
+		Dispatcher.BeginInvoke(DispatcherPriority.Input, () => (tabSettings.SelectedItem as TabItem)?.Focus());
 	}
 
 	// Closing without saving discards the edits, so they do not reappear or get saved later.
 	private void btnSettingsClose_Click(object sender, RoutedEventArgs e)
 	{
 		settingsOverlay.Visibility = Visibility.Collapsed;
+		btnSettings.Focus();
 		LoadSettingsForm();
 	}
 
@@ -214,40 +220,69 @@ public partial class MainWindow
 		_settings.ComPort = cmbPort.SelectedItem as string ?? "AUTO";
 		_settings.Brightness = (int)sldBrightness.Value;
 		_settings.Orientation = (cmbOrientation.SelectedItem as OrientationOption)?.Value ?? Orientation.Landscape;
-		_settings.ResetOnStartup = chkResetOnStartup.IsChecked == true;
-		_settings.StartMinimized = chkStartMinimized.IsChecked == true;
-		_settings.StartMonitoringOnLaunch = chkAutoStartMonitor.IsChecked == true;
-		_settings.IntervalMs = (cmbInterval.SelectedItem as IntervalOption)?.Ms ?? 1000;
-		_settings.Autostart = chkAutostart.IsChecked == true;
-		_settings.AutostartAsAdmin = _settings.Autostart && chkAutostartAdmin.IsChecked == true;
 		_settings.ThemeName = SelectedThemeName();
-		_settings.TimeFormat = txtTimeFormat.Text;
-		_settings.DateFormat = txtDateFormat.Text;
-		_settings.DateCulture = (cmbLocale.SelectedItem as LocaleOption)?.Culture ?? "";
-		_settings.NetLinkMbps = (cmbLinkSpeed.SelectedItem as LinkSpeedOption)?.Mbps ?? 0;
-		_settings.NetUnits = (cmbUnits.SelectedItem as UnitsOption)?.Value ?? "bytes";
-		_settings.NetInterface = (cmbNetInterface.SelectedItem as NetInterfaceOption)?.Id ?? "";
-		_settings.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
-		_settings.FanControllerPort = cmbFanPort.SelectedItem is string fanPort && fanPort != FanPortOff ? fanPort : "";
-		_settings.FanCurve = ReadFanCurve();
-		ReadNtpServers();
-		_settings.ExitWhenNoEthernet = chkExitWhenNoEthernet.IsChecked == true;
-		_settings.ExitWhenAway = chkExitWhenAway.IsChecked == true;
-		_settings.AutoReconnect = chkAutoReconnect.IsChecked == true;
-		_settings.CheckForUpdates = chkCheckForUpdates.IsChecked == true;
-		_settings.PhotoFolder = txtPhotoFolder.Text.Trim();
-		_settings.PhotoAnimation = (cmbPhotoAnimation.SelectedItem as AnimationOption)?.Value ?? "dots";
-		_settings.PhotosOnLock = chkPhotosOnLock.IsChecked == true;
-		_settings.PhotosOnStop = chkPhotosOnStop.IsChecked == true;
-		_settings.CatCaptions = chkCatCaptions.IsChecked == true;
+		ReadSettingsForm(_settings);
+		LoadNtpServers();
 
 		SettingsStore.Save(_settings);
 		AppLog.Info("Settings saved");
 		ApplyFanSettings(_settings);
 		settingsOverlay.Visibility = Visibility.Collapsed;
+		btnSettings.Focus();
 		MarkPending();
 
 		ApplyAutostart(_settings.Autostart, _settings.AutostartAsAdmin);
+	}
+
+	// The fields of the dialog only, the controls of the main window are saved as soon as they change.
+	private void ReadSettingsForm(MonitorSettings target)
+	{
+		target.ResetOnStartup = chkResetOnStartup.IsChecked == true;
+		target.StartMinimized = chkStartMinimized.IsChecked == true;
+		target.StartMonitoringOnLaunch = chkAutoStartMonitor.IsChecked == true;
+		target.IntervalMs = (cmbInterval.SelectedItem as IntervalOption)?.Ms ?? 1000;
+		target.Autostart = chkAutostart.IsChecked == true;
+		target.AutostartAsAdmin = target.Autostart && chkAutostartAdmin.IsChecked == true;
+		target.TimeFormat = txtTimeFormat.Text;
+		target.DateFormat = txtDateFormat.Text;
+		target.DateCulture = (cmbLocale.SelectedItem as LocaleOption)?.Culture ?? "";
+		target.NetLinkMbps = (cmbLinkSpeed.SelectedItem as LinkSpeedOption)?.Mbps ?? 0;
+		target.NetUnits = (cmbUnits.SelectedItem as UnitsOption)?.Value ?? "bytes";
+		target.NetInterface = (cmbNetInterface.SelectedItem as NetInterfaceOption)?.Id ?? "";
+		target.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
+		target.FanControllerPort = cmbFanPort.SelectedItem is string fanPort && fanPort != FanPortOff ? fanPort : "";
+		target.FanCurve = ReadFanCurve();
+		target.NtpServers = ReadNtpServers();
+		target.ExitWhenNoEthernet = chkExitWhenNoEthernet.IsChecked == true;
+		target.ExitWhenAway = chkExitWhenAway.IsChecked == true;
+		target.AutoReconnect = chkAutoReconnect.IsChecked == true;
+		target.CheckForUpdates = chkCheckForUpdates.IsChecked == true;
+		target.PhotoFolder = txtPhotoFolder.Text.Trim();
+		target.PhotoAnimation = (cmbPhotoAnimation.SelectedItem as AnimationOption)?.Value ?? "dots";
+		target.PhotosOnLock = chkPhotosOnLock.IsChecked == true;
+		target.PhotosOnStop = chkPhotosOnStop.IsChecked == true;
+		target.CatCaptions = chkCatCaptions.IsChecked == true;
+	}
+
+	// The changes of any field reach the tab control, so new fields need no handler of their own.
+	private void WatchSettingsForm()
+	{
+		RoutedEventHandler toggled = (_, _) => UpdateSaveButton();
+		tabSettings.AddHandler(ToggleButton.CheckedEvent, toggled);
+		tabSettings.AddHandler(ToggleButton.UncheckedEvent, toggled);
+		tabSettings.AddHandler(Selector.SelectionChangedEvent, new SelectionChangedEventHandler((_, _) => UpdateSaveButton()));
+		tabSettings.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) => UpdateSaveButton()), true);
+		fanCurveEditor.PointsChanged += UpdateSaveButton;
+	}
+
+	private void UpdateSaveButton()
+	{
+		if (settingsOverlay.Visibility != Visibility.Visible)
+			return;
+
+		MonitorSettings edited = _settings.Clone();
+		ReadSettingsForm(edited);
+		btnSaveSettings.IsEnabled = JsonSerializer.Serialize(edited) != JsonSerializer.Serialize(_settings);
 	}
 
 	private void ApplyAutostart(bool enabled, bool asAdmin)
@@ -297,6 +332,8 @@ public partial class MainWindow
 		chkAutostart.IsEnabled = true;
 		chkAutostartAdmin.IsChecked = asAdmin;
 		chkAutostartAdmin.IsEnabled = enabled;
+		// The stored value may have changed without any field doing so.
+		UpdateSaveButton();
 	}
 
 	private void chkAutostart_CheckedChanged(object sender, RoutedEventArgs e)
@@ -315,7 +352,6 @@ public partial class MainWindow
 		sldBrightness.Value = _settings.Brightness;
 
 		SelectOrDefault<OrientationOption>(cmbOrientation, o => o.Value == _settings.Orientation);
-		SelectOrDefault<IntervalOption>(cmbInterval, i => i.Ms == _settings.IntervalMs);
 
 		LoadSettingsForm();
 		RefreshAutostartUi();
@@ -351,6 +387,7 @@ public partial class MainWindow
 		txtTimeFormat.Text = _settings.TimeFormat;
 		txtDateFormat.Text = _settings.DateFormat;
 
+		SelectOrDefault<IntervalOption>(cmbInterval, i => i.Ms == _settings.IntervalMs);
 		SelectOrDefault<LocaleOption>(cmbLocale, l => l.Culture == _settings.DateCulture);
 		SelectOrDefault<LinkSpeedOption>(cmbLinkSpeed, l => l.Mbps == _settings.NetLinkMbps);
 		SelectOrDefault<UnitsOption>(cmbUnits, u => u.Value == _settings.NetUnits);
@@ -363,6 +400,8 @@ public partial class MainWindow
 
 		LoadFanPorts();
 		LoadFanCurve(_settings.FanCurve);
+		// Written the way the editor does, so an untouched curve does not count as a change.
+		_settings.FanCurve = ReadFanCurve();
 		LoadNtpServers();
 	}
 

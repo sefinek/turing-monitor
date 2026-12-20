@@ -2,8 +2,9 @@ using System.Globalization;
 
 namespace TuringMonitor.Devices;
 
-// One step of an effect. Colors are "1" or "2" for the ones chosen by the user, "t" for the temperature, or "rrggbb".
-// Shapes: solid, split, smooth, tail, dots, sparkle, flicker, fade. Lights: steady, swell, beat.
+// One step of an effect. Colors are "1" or "2" for the ones chosen by the user, "t" for the temperature, "h" for a hue
+// changing over time, "p" for a spectrum around the fan, or "rrggbb".
+// Shapes: solid, split, smooth, tail, dots, sparkle, flicker, fade, wipe, mirror, plasma, meteor. Lights: steady, swell, beat.
 public sealed record RgbEffectStep(
 	int Milliseconds,
 	string Shape,
@@ -20,7 +21,7 @@ public sealed record RgbEffectStep(
 	}
 }
 
-// An animation defined here and played by the controller, so new ones need no new firmware.
+// An animation defined here and played by the controller, so new ones made of known parts need no new firmware.
 public sealed class RgbEffect
 {
 	public const int MaxSteps = 16;
@@ -30,7 +31,9 @@ public sealed class RgbEffect
 		if (steps.Length is 0 or > MaxSteps)
 			throw new ArgumentException($"An effect has 1 to {MaxSteps} steps.", nameof(steps));
 
+		Timeline = steps;
 		Steps = string.Join(',', steps.Select(s => s.ToString()));
+		Duration = steps.Sum(s => s.Milliseconds);
 
 		// FNV-1a: stable between runs, so the controller's report can be matched after a restart.
 		uint hash = 2166136261;
@@ -43,4 +46,11 @@ public sealed class RgbEffect
 	public string Id { get; }
 
 	public string Steps { get; }
+
+	public IReadOnlyList<RgbEffectStep> Timeline { get; }
+
+	public int Duration { get; }
+
+	// Whether the LEDs of a fan can differ from each other.
+	public bool Addressable => Timeline.Any(s => s.Shape is not ("solid" or "fade") || s.ColorA == "p");
 }

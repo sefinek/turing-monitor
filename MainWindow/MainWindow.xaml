@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:rendering="clr-namespace:TuringMonitor.Rendering"
         xmlns:charts="clr-namespace:TuringMonitor.Charts"
+        xmlns:lighting="clr-namespace:TuringMonitor.Lighting"
         Title="Turing Monitor" Icon="/app.ico" Height="790" Width="1300" MinHeight="600" MinWidth="1000"
         WindowStartupLocation="CenterScreen" WindowStyle="None"
         Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
@@ -30,35 +31,33 @@
 					<Image x:Name="imgTitleIcon" Width="22" Height="22" RenderOptions.BitmapScalingMode="HighQuality" />
 					<TextBlock Text="Turing Monitor" Margin="10,0,0,0" FontWeight="SemiBold"
 					           VerticalAlignment="Center" />
-					<TextBlock x:Name="lblVersion" Margin="8,0,0,0" FontSize="{StaticResource SecondaryFontSize}" VerticalAlignment="Center"
-					           Foreground="{StaticResource MutedBrush}" Cursor="Hand"
-					           WindowChrome.IsHitTestVisibleInChrome="True"
-					           MouseLeftButtonUp="lblVersion_Click" ToolTip="About" />
-					<TextBlock x:Name="lblGitHub" Margin="12,0,0,0" FontSize="{StaticResource SecondaryFontSize}" VerticalAlignment="Center"
-					           Foreground="{StaticResource MutedBrush}" Cursor="Hand"
-					           WindowChrome.IsHitTestVisibleInChrome="True"
-					           MouseLeftButtonUp="lblGitHub_Click" ToolTip="Open the GitHub repository">
-						<Run Text="&#xE71B;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
-						<Run Text=" GitHub" />
-					</TextBlock>
+					<Button x:Name="btnVersion" Style="{StaticResource TitleLink}" Margin="8,0,0,0"
+					        WindowChrome.IsHitTestVisibleInChrome="True" Click="btnVersion_Click" ToolTip="About" />
+					<Button Style="{StaticResource TitleLink}" Margin="12,0,0,0" WindowChrome.IsHitTestVisibleInChrome="True"
+					        Click="btnGitHub_Click" ToolTip="Open the GitHub repository" AutomationProperties.Name="GitHub">
+						<TextBlock>
+							<Run Text="&#xE71B;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+							<Run Text=" GitHub" />
+						</TextBlock>
+					</Button>
 				</StackPanel>
 				<StackPanel Grid.Column="1" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
 					<Button x:Name="btnReadings" Style="{StaticResource CaptionButton}" Click="btnReadings_Click"
-					        ToolTip="Live readings">
+					        ToolTip="Live readings" AutomationProperties.Name="Live readings">
 						<TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
 					</Button>
 					<Button x:Name="btnFolder" Style="{StaticResource CaptionButton}" Click="btnFolder_Click"
-					        ToolTip="Open data folder">
+					        ToolTip="Open data folder" AutomationProperties.Name="Open data folder">
 						<TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
 					</Button>
 					<Button x:Name="btnSettings" Style="{StaticResource CaptionButton}" Click="btnSettings_Click"
-					        ToolTip="Settings">
+					        ToolTip="Settings" AutomationProperties.Name="Settings">
 						<TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
 					</Button>
-					<Button x:Name="btnMin" Style="{StaticResource CaptionButton}" Click="btnMin_Click" ToolTip="Minimize">
+					<Button x:Name="btnMin" Style="{StaticResource CaptionButton}" Click="btnMin_Click" ToolTip="Minimize" AutomationProperties.Name="Minimize">
 						<TextBlock Text="&#xE921;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 					</Button>
-					<Button x:Name="btnClose" Style="{StaticResource CloseButton}" Click="btnClose_Click" ToolTip="Close">
+					<Button x:Name="btnClose" Style="{StaticResource CloseButton}" Click="btnClose_Click" ToolTip="Close" AutomationProperties.Name="Close">
 						<TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 					</Button>
 				</StackPanel>
@@ -79,7 +78,7 @@
 								<ColumnDefinition Width="*" />
 								<ColumnDefinition Width="Auto" />
 							</Grid.ColumnDefinitions>
-							<ComboBox Grid.Column="0" x:Name="cmbPort" Style="{StaticResource ModernComboBox}"
+							<ComboBox Grid.Column="0" x:Name="cmbPort" AutomationProperties.Name="Display port" Style="{StaticResource ModernComboBox}"
 							          SelectionChanged="cmbPort_SelectionChanged" />
 							<Button Grid.Column="1" x:Name="btnRefresh" Style="{StaticResource GhostButton}"
 							        MinWidth="88" Margin="8,0,0,0" Content="Refresh" Click="btnRefresh_Click" />
@@ -90,7 +89,7 @@
 							<TextBlock x:Name="lblBrightness" Text="50%" Foreground="{StaticResource TextBrush}"
 							           FontWeight="SemiBold" HorizontalAlignment="Right" />
 						</Grid>
-						<Slider x:Name="sldBrightness" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="100"
+						<Slider x:Name="sldBrightness" AutomationProperties.Name="Display brightness" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="100"
 						        Value="50" TickFrequency="5" IsSnapToTickEnabled="True"
 						        ValueChanged="sldBrightness_ValueChanged" Margin="0,0,0,4" />
 					</StackPanel>
@@ -110,7 +109,7 @@
 					<Border Margin="0,14,0,0" CornerRadius="10" Padding="10"
 					        Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
 					        BorderThickness="1">
-						<TextBox x:Name="txtLog" IsReadOnly="True" Background="Transparent"
+						<TextBox x:Name="txtLog" AutomationProperties.Name="Log" IsReadOnly="True" Background="Transparent"
 						         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
 						         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
 						         FontFamily="Cascadia Mono, Consolas" FontSize="13" />
@@ -140,12 +139,12 @@
 							</Grid.ColumnDefinitions>
 							<StackPanel Grid.Column="0">
 								<TextBlock Text="ORIENTATION" Style="{StaticResource SectionLabel}" />
-								<ComboBox x:Name="cmbOrientation" Style="{StaticResource ModernComboBox}"
+								<ComboBox x:Name="cmbOrientation" AutomationProperties.Name="Orientation" Style="{StaticResource ModernComboBox}"
 								          SelectionChanged="cmbOrientation_SelectionChanged" />
 							</StackPanel>
 							<StackPanel Grid.Column="2">
 								<TextBlock Text="THEME" Style="{StaticResource SectionLabel}" />
-								<ComboBox x:Name="cmbTheme" Style="{StaticResource ModernComboBox}"
+								<ComboBox x:Name="cmbTheme" AutomationProperties.Name="Theme" Style="{StaticResource ModernComboBox}"
 								          SelectionChanged="cmbTheme_SelectionChanged" />
 							</StackPanel>
 						</Grid>
@@ -172,7 +171,8 @@
 				</Border>
 			</Grid>
 
-			<Grid x:Name="settingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910">
+			<Grid x:Name="settingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910"
+			      KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
 				<Border Width="860" MaxHeight="690" Margin="16" HorizontalAlignment="Center"
 				        CornerRadius="16" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
 				        BorderThickness="1" RenderTransformOrigin="0.5,0.5">
@@ -271,11 +271,11 @@
 												</Grid.ColumnDefinitions>
 												<StackPanel Grid.Column="0">
 													<TextBlock Text="REFRESH INTERVAL" Style="{StaticResource SectionLabel}" />
-													<ComboBox x:Name="cmbInterval" Style="{StaticResource ModernComboBox}" />
+													<ComboBox x:Name="cmbInterval" AutomationProperties.Name="Refresh interval" Style="{StaticResource ModernComboBox}" />
 												</StackPanel>
 												<StackPanel Grid.Column="2">
 													<TextBlock Text="DISK" Style="{StaticResource SectionLabel}" />
-													<ComboBox x:Name="cmbDisk" Style="{StaticResource ModernComboBox}" />
+													<ComboBox x:Name="cmbDisk" AutomationProperties.Name="Disk" Style="{StaticResource ModernComboBox}" />
 												</StackPanel>
 											</Grid>
 										</StackPanel>
@@ -304,12 +304,17 @@
 									<TextBlock Text="CONNECTION" Style="{StaticResource SectionLabel}" />
 									<Border Style="{StaticResource SettingsCard}" Padding="14">
 										<StackPanel>
+											<TextBlock TextWrapping="Wrap" Margin="2,0,0,10" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}">
+												<Run Text="ESP32 firmware and hardware of a laptop cooling pad with three PWM ARGB fans:" />
+												<LineBreak />
+												<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/esp32-cooling-pad" Click="lnkExternal_Click">github.com/sefinek/esp32-cooling-pad</Hyperlink>
+											</TextBlock>
 											<Grid>
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="*" />
 													<ColumnDefinition Width="Auto" />
 												</Grid.ColumnDefinitions>
-												<ComboBox x:Name="cmbFanPort" Style="{StaticResource ModernComboBox}"
+												<ComboBox x:Name="cmbFanPort" AutomationProperties.Name="Fan controller port" Style="{StaticResource ModernComboBox}"
 												          ToolTip="ESP32 port. Off disables the feature, changes apply on save." />
 												<Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="140" Margin="8,0,0,0"
 												        Content="History charts" Click="btnFanHistory_Click" />
@@ -323,9 +328,9 @@
 											<StackPanel>
 												<Border Style="{StaticResource SettingsCard}" Padding="14">
 													<StackPanel>
-														<TextBlock Text="Drag the points. Temperature is the higher of CPU and GPU. At 35° and below the fans stop."
+														<TextBlock Text="Drag, or use PgUp, PgDn and arrows. Higher of CPU and GPU, fans stop at 35° and below."
 														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" Margin="0,0,0,10" />
-														<charts:FanCurveEditor x:Name="fanCurveEditor" Height="230" Margin="0,0,0,8" />
+														<charts:FanCurveEditor x:Name="fanCurveEditor" AutomationProperties.Name="Fan curve" Height="210" Margin="0,0,0,8" />
 														<Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" MinWidth="120"
 														        Content="Reset to default" Click="btnFanCurveReset_Click" />
 													</StackPanel>
@@ -333,132 +338,16 @@
 											</StackPanel>
 										</TabItem>
 										<TabItem Header="Lighting" Style="{StaticResource SubTab}">
-											<StackPanel>
-												<StackPanel x:Name="cardRgb" IsVisibleChanged="cardRgb_IsVisibleChanged">
-													<StackPanel x:Name="pnlRgb" IsEnabled="False">
-														<Border Style="{StaticResource SettingsCard}" Padding="14">
-															<StackPanel>
-																<TextBlock Text="EFFECTS" Style="{StaticResource SectionLabel}" />
-																<UniformGrid x:Name="pnlRgbEffects" Columns="4" Margin="-4,0,-4,0" />
-																<TextBlock Text="THEMES" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" />
-																<UniformGrid x:Name="pnlRgbThemes" Columns="4" Margin="-4,0,-4,0" />
-																<TextBlock x:Name="lblRgbMine" Text="MY PRESETS" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" Visibility="Collapsed" />
-																<UniformGrid x:Name="pnlRgbPresets" Columns="4" Margin="-4,0,-4,0" />
-																<TextBlock Text="SAVE CURRENT SETUP" Style="{StaticResource SectionLabel}" Margin="0,14,0,8" />
-																<Grid>
-																	<Grid.ColumnDefinitions>
-																		<ColumnDefinition Width="*" />
-																		<ColumnDefinition Width="Auto" />
-																	</Grid.ColumnDefinitions>
-																	<TextBox x:Name="txtRgbPresetName" Style="{StaticResource ModernTextBox}" MaxLength="24" KeyDown="txtRgbPresetName_KeyDown"
-																	         TextChanged="txtRgbPresetName_TextChanged" />
-																	<TextBlock x:Name="lblRgbPresetHint" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Text="Name your preset"
-																	           Foreground="{StaticResource MutedBrush}" />
-																	<Button x:Name="btnRgbPresetSave" Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="120" Margin="8,0,0,0" IsEnabled="False"
-																	        Content="Save preset" Click="btnRgbPresetSave_Click" />
-																</Grid>
-															</StackPanel>
-														</Border>
-														<Border Style="{StaticResource SettingsCard}" Padding="14">
-															<StackPanel>
-																<Grid>
-																	<Grid.ColumnDefinitions>
-																		<ColumnDefinition Width="*" />
-																		<ColumnDefinition Width="Auto" />
-																	</Grid.ColumnDefinitions>
-																	<StackPanel VerticalAlignment="Center">
-																		<TextBlock x:Name="lblRgbName" Text="EFFECT" Style="{StaticResource SectionLabel}" />
-																		<TextBlock x:Name="lblRgbHint" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-																		           FontSize="{StaticResource SecondaryFontSize}" />
-																	</StackPanel>
-																	<Button x:Name="btnRgbPresetRestore" Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" VerticalAlignment="Top"
-																	        Content="Restore defaults" Visibility="Collapsed" Click="btnRgbPresetRestore_Click" />
-																</Grid>
-																<StackPanel x:Name="pnlRgbSpeed" Margin="0,14,0,0" Visibility="Collapsed">
-																	<TextBlock x:Name="lblRgbSpeed" Text="SPEED" Style="{StaticResource SectionLabel}" />
-																	<Slider x:Name="sldRgbSpeed" Style="{StaticResource ModernSlider}" Minimum="1" Maximum="100" Value="50"
-																	        ValueChanged="sldRgbSpeed_ValueChanged" />
-																</StackPanel>
-																<StackPanel x:Name="pnlRgbDirection" Margin="0,14,0,0" Visibility="Collapsed">
-																	<TextBlock Text="DIRECTION" Style="{StaticResource SectionLabel}" />
-																	<UniformGrid Rows="1">
-																		<RadioButton x:Name="btnRgbForward" Style="{StaticResource GhostToggleButton}" GroupName="RgbDirection" Content="Forward"
-																		             IsChecked="True" Margin="0,0,4,0" Checked="btnRgbDirection_Checked" />
-																		<RadioButton x:Name="btnRgbBackward" Style="{StaticResource GhostToggleButton}" GroupName="RgbDirection" Content="Reverse"
-																		             Margin="4,0" Checked="btnRgbDirection_Checked" />
-																		<RadioButton x:Name="btnRgbBounce" Style="{StaticResource GhostToggleButton}" GroupName="RgbDirection" Content="Back and forth"
-																		             Margin="4,0,0,0" Checked="btnRgbDirection_Checked" />
-																	</UniformGrid>
-																</StackPanel>
-															</StackPanel>
-														</Border>
-														<Border x:Name="pnlRgbColor" Style="{StaticResource SettingsCard}" Padding="14" Visibility="Collapsed">
-															<StackPanel>
-																<TextBlock Text="COLORS" Style="{StaticResource SectionLabel}" />
-																<UniformGrid x:Name="pnlRgbSlots" Rows="1" Margin="0,0,0,8">
-																	<RadioButton x:Name="btnRgbColor1" Style="{StaticResource GhostToggleButton}" GroupName="RgbSlot" IsChecked="True"
-																	             Margin="0,0,4,0" Checked="btnRgbSlot_Checked">
-																		<StackPanel Orientation="Horizontal">
-																			<Border x:Name="swRgbColor1" Width="16" Height="16" CornerRadius="8" Margin="0,0,8,0"
-																			        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" />
-																			<TextBlock Text="Main" />
-																		</StackPanel>
-																	</RadioButton>
-																	<RadioButton x:Name="btnRgbColor2" Style="{StaticResource GhostToggleButton}" GroupName="RgbSlot"
-																	             Margin="4,0,0,0" Checked="btnRgbSlot_Checked">
-																		<StackPanel Orientation="Horizontal">
-																			<Border x:Name="swRgbColor2" Width="16" Height="16" CornerRadius="8" Margin="0,0,8,0"
-																			        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" />
-																			<TextBlock Text="Second" />
-																		</StackPanel>
-																	</RadioButton>
-																</UniformGrid>
-																<WrapPanel x:Name="pnlRgbSwatches" Margin="0,4,0,0" />
-																<charts:ColorPicker x:Name="rgbPicker" Height="110" Margin="0,4,0,10" ColorChanged="rgbPicker_ColorChanged"
-																                    ColorPicked="rgbPicker_ColorPicked" />
-																<Grid>
-																	<Grid.ColumnDefinitions>
-																		<ColumnDefinition Width="Auto" />
-																		<ColumnDefinition Width="120" />
-																	</Grid.ColumnDefinitions>
-																	<TextBlock Text="HEX" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{StaticResource MutedBrush}" />
-																	<TextBox x:Name="txtRgbColor" Grid.Column="1" Style="{StaticResource ModernTextBox}" MaxLength="7"
-																	         TextChanged="txtRgbColor_TextChanged" KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
-																</Grid>
-															</StackPanel>
-														</Border>
-														<Border Style="{StaticResource SettingsCard}" Padding="14">
-															<StackPanel>
-																<StackPanel x:Name="pnlRgbLight" Margin="0,0,0,4" Visibility="Collapsed">
-																	<TextBlock x:Name="lblRgbBrightness" Text="BRIGHTNESS" Style="{StaticResource SectionLabel}" />
-																	<Slider x:Name="sldRgbBrightness" Style="{StaticResource ModernSlider}" Maximum="100" Margin="0,0,0,10"
-																	        ValueChanged="sldRgbBrightness_ValueChanged" />
-																</StackPanel>
-																<Grid>
-																	<Grid.ColumnDefinitions>
-																		<ColumnDefinition Width="*" />
-																		<ColumnDefinition Width="90" />
-																	</Grid.ColumnDefinitions>
-																	<TextBlock Text="LEDs per fan" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" />
-																	<TextBox x:Name="txtRgbCount" Grid.Column="1" Style="{StaticResource ModernTextBox}" MaxLength="3"
-																	         KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
-																</Grid>
-															</StackPanel>
-														</Border>
-													</StackPanel>
-													<TextBlock x:Name="lblRgbStatus" Margin="2,0,0,12" TextWrapping="Wrap" Text="Waiting for the controller..."
-													           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
-												</StackPanel>
-											</StackPanel>
+											<lighting:LightingPanel x:Name="lightingPanel" />
 										</TabItem>
 										<TabItem Header="Wi-Fi" Style="{StaticResource SubTab}">
 											<StackPanel>
 												<Border x:Name="cardWifi" Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardWifi_IsVisibleChanged">
 													<StackPanel>
 														<TextBlock Text="NETWORK NAME (2.4 GHz)" Style="{StaticResource SectionLabel}" />
-														<TextBox x:Name="txtWifiSsid" Style="{StaticResource ModernTextBox}" MaxLength="32" Margin="0,0,0,10" />
+														<TextBox x:Name="txtWifiSsid" AutomationProperties.Name="Wi-Fi network name" Style="{StaticResource ModernTextBox}" MaxLength="32" Margin="0,0,0,10" />
 														<TextBlock Text="PASSWORD" Style="{StaticResource SectionLabel}" />
-														<PasswordBox x:Name="txtWifiPassword" Style="{StaticResource ModernPasswordBox}" MaxLength="63" Margin="0,0,0,10" />
+														<PasswordBox x:Name="txtWifiPassword" AutomationProperties.Name="Wi-Fi password" Style="{StaticResource ModernPasswordBox}" MaxLength="63" Margin="0,0,0,10" />
 														<TextBlock x:Name="lblWifiStatus" Margin="0,0,0,10" TextWrapping="Wrap"
 														           Text="The credentials are stored on the controller."
 														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
@@ -473,7 +362,7 @@
 												<TextBlock Text="TIME SERVERS" Style="{StaticResource SectionLabel}" />
 												<Border Style="{StaticResource SettingsCard}" Padding="14">
 													<StackPanel>
-														<TextBox x:Name="txtNtpServers" Style="{StaticResource ModernTextBox}" MaxLength="200" Margin="0,0,0,8" TextChanged="txtNtpServers_TextChanged" />
+														<TextBox x:Name="txtNtpServers" AutomationProperties.Name="Time servers" Style="{StaticResource ModernTextBox}" MaxLength="200" Margin="0,0,0,8" TextChanged="txtNtpServers_TextChanged" />
 														<TextBlock x:Name="lblNtpHint" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
 													</StackPanel>
 												</Border>
@@ -483,7 +372,7 @@
 											<StackPanel>
 												<Border Style="{StaticResource SettingsCard}" Padding="14">
 													<StackPanel>
-														<TextBox x:Name="txtFanLog" IsVisibleChanged="txtFanLog_IsVisibleChanged" Height="240" IsReadOnly="True" Background="Transparent"
+														<TextBox x:Name="txtFanLog" AutomationProperties.Name="Controller console" IsVisibleChanged="txtFanLog_IsVisibleChanged" Height="240" IsReadOnly="True" Background="Transparent"
 														         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
 														         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
 														         FontFamily="Cascadia Mono, Consolas" FontSize="13" />
@@ -494,13 +383,27 @@
 																<ColumnDefinition Width="Auto" />
 																<ColumnDefinition Width="Auto" />
 															</Grid.ColumnDefinitions>
-															<TextBox Grid.Column="0" x:Name="txtFanCommand" Style="{StaticResource ModernTextBox}" MaxLength="219"
+															<TextBox Grid.Column="0" x:Name="txtFanCommand" AutomationProperties.Name="Controller command" Style="{StaticResource ModernTextBox}" MaxLength="219"
 															         FontFamily="Cascadia Mono, Consolas" KeyDown="txtFanCommand_KeyDown"
 															         ToolTip="auto, 0-100, status, chip, info, uptime, log, help" />
 															<ToggleButton Grid.Column="1" x:Name="btnFanState" Style="{StaticResource GhostToggleButton}" Margin="8,0,0,0" Content="State"
 															              ToolTip="Show the STATE lines sent every second" />
 															<ToggleButton Grid.Column="2" x:Name="btnFanAutoScroll" Style="{StaticResource GhostToggleButton}" Margin="8,0,0,0"
 															              IsChecked="True" Content="Auto-scroll" Checked="btnFanAutoScroll_Checked" />
+															<TextBlock Grid.Column="0" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+															           Text="Type a command, e.g. status or help" TextTrimming="CharacterEllipsis">
+																<TextBlock.Style>
+																	<Style TargetType="TextBlock">
+																		<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+																		<Setter Property="Visibility" Value="Collapsed" />
+																		<Style.Triggers>
+																			<DataTrigger Binding="{Binding Text, ElementName=txtFanCommand}" Value="">
+																				<Setter Property="Visibility" Value="Visible" />
+																			</DataTrigger>
+																		</Style.Triggers>
+																	</Style>
+																</TextBlock.Style>
+															</TextBlock>
 															<Button Grid.Column="3" Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0"
 															        Content="Send" Click="btnFanSend_Click" />
 														</Grid>
@@ -543,7 +446,7 @@
 									<Border Style="{StaticResource SettingsCard}" Padding="14">
 										<StackPanel>
 											<TextBlock Text="LANGUAGE" Style="{StaticResource SectionLabel}" />
-											<ComboBox x:Name="cmbLocale" Style="{StaticResource ModernComboBox}" Margin="0,0,0,14" SelectionChanged="dateTimeFormat_Changed" />
+											<ComboBox x:Name="cmbLocale" AutomationProperties.Name="Language" Style="{StaticResource ModernComboBox}" Margin="0,0,0,14" SelectionChanged="dateTimeFormat_Changed" />
 											<Grid Margin="0,0,0,8">
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="*" />
@@ -552,12 +455,12 @@
 												</Grid.ColumnDefinitions>
 												<StackPanel Grid.Column="0">
 													<TextBlock Text="TIME FORMAT" Style="{StaticResource SectionLabel}" />
-													<TextBox x:Name="txtTimeFormat" Style="{StaticResource ModernTextBox}"
+													<TextBox x:Name="txtTimeFormat" AutomationProperties.Name="Time format" Style="{StaticResource ModernTextBox}"
 													         FontFamily="Cascadia Mono, Consolas" TextChanged="dateTimeFormat_Changed" />
 												</StackPanel>
 												<StackPanel Grid.Column="2">
 													<TextBlock Text="DATE FORMAT" Style="{StaticResource SectionLabel}" />
-													<TextBox x:Name="txtDateFormat" Style="{StaticResource ModernTextBox}"
+													<TextBox x:Name="txtDateFormat" AutomationProperties.Name="Date format" Style="{StaticResource ModernTextBox}"
 													         FontFamily="Cascadia Mono, Consolas" TextChanged="dateTimeFormat_Changed" />
 												</StackPanel>
 											</Grid>
@@ -586,7 +489,7 @@
 									<Border Style="{StaticResource SettingsCard}" Padding="14">
 										<StackPanel>
 											<TextBlock Text="INTERFACE" Style="{StaticResource SectionLabel}" />
-											<ComboBox x:Name="cmbNetInterface" Style="{StaticResource ModernComboBox}" Margin="0,0,0,14" />
+											<ComboBox x:Name="cmbNetInterface" AutomationProperties.Name="Network interface" Style="{StaticResource ModernComboBox}" Margin="0,0,0,14" />
 											<Grid>
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="*" />
@@ -595,11 +498,11 @@
 												</Grid.ColumnDefinitions>
 												<StackPanel Grid.Column="0">
 													<TextBlock Text="LINK SPEED" Style="{StaticResource SectionLabel}" />
-													<ComboBox x:Name="cmbLinkSpeed" Style="{StaticResource ModernComboBox}" />
+													<ComboBox x:Name="cmbLinkSpeed" AutomationProperties.Name="Link speed" Style="{StaticResource ModernComboBox}" />
 												</StackPanel>
 												<StackPanel Grid.Column="2">
 													<TextBlock Text="UNITS" Style="{StaticResource SectionLabel}" />
-													<ComboBox x:Name="cmbUnits" Style="{StaticResource ModernComboBox}" />
+													<ComboBox x:Name="cmbUnits" AutomationProperties.Name="Network speed units" Style="{StaticResource ModernComboBox}" />
 												</StackPanel>
 											</Grid>
 										</StackPanel>
@@ -627,7 +530,7 @@
 													<ColumnDefinition Width="*" />
 													<ColumnDefinition Width="Auto" />
 												</Grid.ColumnDefinitions>
-												<TextBox Grid.Column="0" x:Name="txtPhotoFolder" Style="{StaticResource ModernTextBox}" />
+												<TextBox Grid.Column="0" x:Name="txtPhotoFolder" AutomationProperties.Name="Photo folder" Style="{StaticResource ModernTextBox}" />
 												<Button Grid.Column="1" x:Name="btnPhotoFolder" Style="{StaticResource GhostButton}"
 												        MinWidth="88" Margin="8,0,0,0" Content="Browse" Click="btnPhotoFolder_Click" />
 											</Grid>
@@ -649,7 +552,7 @@
 													<ColumnDefinition Width="160" />
 												</Grid.ColumnDefinitions>
 												<TextBlock Text="Lock screen animation" VerticalAlignment="Center" />
-												<ComboBox Grid.Column="1" x:Name="cmbPhotoAnimation" Style="{StaticResource ModernComboBox}" />
+												<ComboBox Grid.Column="1" x:Name="cmbPhotoAnimation" AutomationProperties.Name="Lock screen animation" Style="{StaticResource ModernComboBox}" />
 											</Grid>
 										</StackPanel>
 									</Border>
@@ -706,6 +609,12 @@
 												<TextBlock Text="Repository" Foreground="{StaticResource MutedBrush}" />
 												<TextBlock HorizontalAlignment="Right">
 													<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/turing-monitor" Click="lnkExternal_Click">github.com/sefinek/turing-monitor</Hyperlink>
+												</TextBlock>
+											</Grid>
+											<Grid Margin="0,0,0,8">
+												<TextBlock Text="Cooling pad" Foreground="{StaticResource MutedBrush}" />
+												<TextBlock HorizontalAlignment="Right">
+													<Hyperlink Style="{StaticResource LinkText}" Tag="https://github.com/sefinek/esp32-cooling-pad" Click="lnkExternal_Click">github.com/sefinek/esp32-cooling-pad</Hyperlink>
 												</TextBlock>
 											</Grid>
 											<Grid Margin="0,0,0,8">
@@ -779,7 +688,8 @@
 
 						<Button x:Name="btnSettingsClose" Grid.Column="1" Style="{StaticResource CaptionButton}" Width="34"
 						        Height="30" Margin="0,14,12,0" HorizontalAlignment="Right" VerticalAlignment="Top"
-						        Click="btnSettingsClose_Click" ToolTip="Close">
+						        Click="btnSettingsClose_Click" ToolTip="Close" AutomationProperties.Name="Close settings"
+						        WindowChrome.IsHitTestVisibleInChrome="True">
 							<TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 						</Button>
 
@@ -788,7 +698,7 @@
 							<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
 								<Button Style="{StaticResource GhostButton}" Width="96" Margin="0,0,10,0"
 								        Content="Cancel" IsCancel="True" Click="btnSettingsClose_Click" />
-								<Button Style="{StaticResource AccentButton}" Width="132" Content="Save"
+								<Button x:Name="btnSaveSettings" Style="{StaticResource AccentButton}" Width="132" Content="Save" IsEnabled="False"
 								        Click="btnSaveSettings_Click" />
 							</StackPanel>
 						</Border>
@@ -796,7 +706,8 @@
 				</Border>
 			</Grid>
 
-			<Grid x:Name="readingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910">
+			<Grid x:Name="readingsOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#D8070910"
+			      KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
 				<Border Width="460" Margin="20" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16"
 				        Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}"
 				        BorderThickness="1" Padding="20">
@@ -804,7 +715,8 @@
 						<Grid DockPanel.Dock="Top" Margin="0,0,0,18">
 							<TextBlock Text="Live readings" FontSize="{StaticResource HeadingFontSize}" FontWeight="Bold" VerticalAlignment="Center" />
 							<Button x:Name="btnReadingsClose" Style="{StaticResource CaptionButton}" Width="34" Height="30"
-							        HorizontalAlignment="Right" Click="btnReadingsClose_Click" ToolTip="Close">
+							        HorizontalAlignment="Right" Click="btnReadingsClose_Click" ToolTip="Close" IsCancel="True"
+							        AutomationProperties.Name="Close live readings" WindowChrome.IsHitTestVisibleInChrome="True">
 								<TextBlock Text="&#xE8BB;" FontFamily="Segoe MDL2 Assets" FontSize="10" />
 							</Button>
 						</Grid>

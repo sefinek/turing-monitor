@@ -36,7 +36,7 @@
 		<Setter Property="Control.Template">
 			<Setter.Value>
 				<ControlTemplate>
-					<Rectangle Stroke="{StaticResource AccentBrush}" StrokeThickness="1" RadiusX="8" RadiusY="8"
+					<Rectangle Margin="-3" Stroke="{StaticResource AccentBrush}" StrokeThickness="2" RadiusX="11" RadiusY="11"
 					           SnapsToDevicePixels="True" />
 				</ControlTemplate>
 			</Setter.Value>
@@ -65,6 +65,7 @@
 	</Style>
 
 	<Style x:Key="AccentButton" TargetType="Button">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
 		<Setter Property="Foreground" Value="White" />
 		<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
 		<Setter Property="FontWeight" Value="SemiBold" />
@@ -96,6 +97,7 @@
 	</Style>
 
 	<Style x:Key="GhostButton" TargetType="Button">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
 		<Setter Property="Foreground" Value="{StaticResource TextBrush}" />
 		<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
 		<Setter Property="FontWeight" Value="SemiBold" />
@@ -128,6 +130,7 @@
 	</Style>
 
 	<Style x:Key="GhostToggleButton" TargetType="ToggleButton">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
 		<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
 		<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
 		<Setter Property="FontWeight" Value="SemiBold" />
@@ -206,7 +209,30 @@
 		</Setter>
 	</Style>
 
+	<Style x:Key="TitleLink" TargetType="Button">
+		<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+		<Setter Property="FontSize" Value="{StaticResource SecondaryFontSize}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
+		<Setter Property="Template">
+			<Setter.Value>
+				<ControlTemplate TargetType="Button">
+					<Border Background="Transparent">
+						<ContentPresenter />
+					</Border>
+				</ControlTemplate>
+			</Setter.Value>
+		</Setter>
+		<Style.Triggers>
+			<Trigger Property="IsMouseOver" Value="True">
+				<Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+			</Trigger>
+		</Style.Triggers>
+	</Style>
+
 	<Style x:Key="CaptionButton" TargetType="Button">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
 		<Setter Property="Width" Value="44" />
 		<Setter Property="Height" Value="44" />
 		<Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
@@ -307,6 +333,7 @@
 	</Style>
 
 	<Style x:Key="ModernComboBox" TargetType="ComboBox">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
 		<Setter Property="Foreground" Value="{StaticResource TextBrush}" />
 		<Setter Property="Height" Value="38" />
 		<Setter Property="FontSize" Value="{StaticResource BodyFontSize}" />
@@ -425,6 +452,7 @@
 	</Style>
 
 	<Style x:Key="ModernSlider" TargetType="Slider">
+		<Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}" />
 		<Setter Property="Height" Value="24" />
 		<Setter Property="SnapsToDevicePixels" Value="True" />
 		<Setter Property="Template">
