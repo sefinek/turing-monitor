@@ -132,7 +132,7 @@ public sealed class HistoryChart : FrameworkElement
 
 	private void DrawTimeAxis(DrawingContext dc, Rect plot, DateTimeOffset first, double span)
 	{
-		string format = span > 86400 ? "dd.MM HH:mm" : "HH:mm";
+		string format = span > 86400 ? "HH:mm, dd.MM" : "HH:mm";
 		for (int i = 0; i < TimeLabels; i++)
 		{
 			double fraction = i / (double)(TimeLabels - 1);
