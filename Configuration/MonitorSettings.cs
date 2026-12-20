@@ -37,7 +37,10 @@ public sealed class MonitorSettings
 	public bool PhotosOnStop { get; set; } = true;
 	public bool CatCaptions { get; set; } = true;
 
-	// All properties are values or strings, so a shallow copy is a full copy.
+	public LightingPreset[] LightingPresets { get; set; } = [];
+	public string ActiveLightingPreset { get; set; } = "";
+
+	// Values, strings and an array which is only replaced, so a shallow copy is enough.
 	public MonitorSettings Clone()
 	{
 		return (MonitorSettings)MemberwiseClone();

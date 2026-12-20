@@ -334,17 +334,66 @@
 										</TabItem>
 										<TabItem Header="Lighting" Style="{StaticResource SubTab}">
 											<StackPanel>
-												<Border x:Name="cardRgb" Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardRgb_IsVisibleChanged">
-													<StackPanel>
-														<StackPanel x:Name="pnlRgb" IsEnabled="False">
-															<TextBlock Text="PRESETS" Style="{StaticResource SectionLabel}" />
-															<WrapPanel x:Name="pnlRgbPresets" Margin="0,0,0,4" />
-															<TextBlock Text="MODE" Style="{StaticResource SectionLabel}" />
-															<ComboBox x:Name="cmbRgbMode" Style="{StaticResource ModernComboBox}" SelectionChanged="cmbRgbMode_SelectionChanged" />
-															<TextBlock x:Name="lblRgbHint" Margin="2,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-															           FontSize="{StaticResource SecondaryFontSize}" />
-															<StackPanel x:Name="pnlRgbColor" Margin="0,12,0,0" Visibility="Collapsed">
-																<TextBlock Text="COLOR (RRGGBB)" Style="{StaticResource SectionLabel}" />
+												<StackPanel x:Name="cardRgb" IsVisibleChanged="cardRgb_IsVisibleChanged">
+													<StackPanel x:Name="pnlRgb" IsEnabled="False">
+														<Border Style="{StaticResource SettingsCard}" Padding="14">
+															<StackPanel>
+																<TextBlock Text="PRESETS" Style="{StaticResource SectionLabel}" />
+																<UniformGrid x:Name="pnlRgbPresets" Columns="4" Margin="-4,0,-4,0" />
+																<Grid x:Name="pnlRgbModified" Margin="0,8,0,0" Visibility="Collapsed">
+																	<Grid.ColumnDefinitions>
+																		<ColumnDefinition Width="*" />
+																		<ColumnDefinition Width="Auto" />
+																		<ColumnDefinition Width="Auto" />
+																	</Grid.ColumnDefinitions>
+																	<TextBlock x:Name="lblRgbModified" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedBrush}"
+																	           FontSize="{StaticResource SecondaryFontSize}" />
+																	<Button x:Name="btnRgbPresetUpdate" Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Content="Save changes"
+																	        Click="btnRgbPresetUpdate_Click" />
+																	<Button x:Name="btnRgbPresetRestore" Grid.Column="2" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="btnRgbPresetRestore_Click" />
+																</Grid>
+																<TextBlock Text="SAVE CURRENT SETUP" Style="{StaticResource SectionLabel}" Margin="0,14,0,8" />
+																<Grid>
+																	<Grid.ColumnDefinitions>
+																		<ColumnDefinition Width="*" />
+																		<ColumnDefinition Width="Auto" />
+																	</Grid.ColumnDefinitions>
+																	<TextBox x:Name="txtRgbPresetName" Style="{StaticResource ModernTextBox}" MaxLength="24" KeyDown="txtRgbPresetName_KeyDown"
+																	         TextChanged="txtRgbPresetName_TextChanged" />
+																	<TextBlock x:Name="lblRgbPresetHint" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Text="Name your preset"
+																	           Foreground="{StaticResource MutedBrush}" />
+																	<Button x:Name="btnRgbPresetSave" Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="120" Margin="8,0,0,0" IsEnabled="False"
+																	        Content="Save preset" Click="btnRgbPresetSave_Click" />
+																</Grid>
+															</StackPanel>
+														</Border>
+														<Border Style="{StaticResource SettingsCard}" Padding="14">
+															<StackPanel>
+																<TextBlock Text="EFFECT" Style="{StaticResource SectionLabel}" />
+																<ComboBox x:Name="cmbRgbMode" Style="{StaticResource ModernComboBox}" SelectionChanged="cmbRgbMode_SelectionChanged" />
+																<TextBlock x:Name="lblRgbHint" Margin="2,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+																           FontSize="{StaticResource SecondaryFontSize}" />
+																<StackPanel x:Name="pnlRgbSpeed" Margin="0,14,0,0" Visibility="Collapsed">
+																	<TextBlock x:Name="lblRgbSpeed" Text="SPEED" Style="{StaticResource SectionLabel}" />
+																	<Slider x:Name="sldRgbSpeed" Style="{StaticResource ModernSlider}" Minimum="1" Maximum="100" Value="50"
+																	        ValueChanged="sldRgbSpeed_ValueChanged" />
+																</StackPanel>
+																<StackPanel x:Name="pnlRgbDirection" Margin="0,14,0,0" Visibility="Collapsed">
+																	<TextBlock Text="DIRECTION" Style="{StaticResource SectionLabel}" />
+																	<UniformGrid Rows="1">
+																		<RadioButton x:Name="btnRgbForward" Style="{StaticResource GhostToggleButton}" GroupName="RgbDirection" Content="Forward"
+																		             IsChecked="True" Margin="0,0,4,0" Checked="btnRgbDirection_Checked" />
+																		<RadioButton x:Name="btnRgbBackward" Style="{StaticResource GhostToggleButton}" GroupName="RgbDirection" Content="Reverse"
+																		             Margin="4,0" Checked="btnRgbDirection_Checked" />
+																		<RadioButton x:Name="btnRgbBounce" Style="{StaticResource GhostToggleButton}" GroupName="RgbDirection" Content="Back and forth"
+																		             Margin="4,0,0,0" Checked="btnRgbDirection_Checked" />
+																	</UniformGrid>
+																</StackPanel>
+															</StackPanel>
+														</Border>
+														<Border x:Name="pnlRgbColor" Style="{StaticResource SettingsCard}" Padding="14" Visibility="Collapsed">
+															<StackPanel>
+																<TextBlock Text="COLORS" Style="{StaticResource SectionLabel}" />
 																<UniformGrid x:Name="pnlRgbSlots" Rows="1" Margin="0,0,0,8">
 																	<RadioButton x:Name="btnRgbColor1" Style="{StaticResource GhostToggleButton}" GroupName="RgbSlot" IsChecked="True"
 																	             Margin="0,0,4,0" Checked="btnRgbSlot_Checked">
@@ -363,31 +412,42 @@
 																		</StackPanel>
 																	</RadioButton>
 																</UniformGrid>
-																<TextBox x:Name="txtRgbColor" Style="{StaticResource ModernTextBox}" MaxLength="7" Margin="0,0,0,8"
-																         TextChanged="txtRgbColor_TextChanged" KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
-																<WrapPanel x:Name="pnlRgbSwatches" />
-																<charts:ColorPicker x:Name="rgbPicker" Height="110" ColorChanged="rgbPicker_ColorChanged" ColorPicked="rgbPicker_ColorPicked" />
+																<WrapPanel x:Name="pnlRgbSwatches" Margin="0,4,0,0" />
+																<charts:ColorPicker x:Name="rgbPicker" Height="110" Margin="0,4,0,10" ColorChanged="rgbPicker_ColorChanged"
+																                    ColorPicked="rgbPicker_ColorPicked" />
+																<Grid>
+																	<Grid.ColumnDefinitions>
+																		<ColumnDefinition Width="Auto" />
+																		<ColumnDefinition Width="120" />
+																	</Grid.ColumnDefinitions>
+																	<TextBlock Text="HEX" VerticalAlignment="Center" Margin="2,0,10,0" Foreground="{StaticResource MutedBrush}" />
+																	<TextBox x:Name="txtRgbColor" Grid.Column="1" Style="{StaticResource ModernTextBox}" MaxLength="7"
+																	         TextChanged="txtRgbColor_TextChanged" KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
+																</Grid>
 															</StackPanel>
-															<StackPanel x:Name="pnlRgbSpeed" Margin="0,12,0,0" Visibility="Collapsed">
-																<TextBlock x:Name="lblRgbSpeed" Text="SPEED" Style="{StaticResource SectionLabel}" />
-																<Slider x:Name="sldRgbSpeed" Style="{StaticResource ModernSlider}" Minimum="1" Maximum="100" Value="50"
-																        ValueChanged="sldRgbSpeed_ValueChanged" />
-																<CheckBox x:Name="chkRgbReverse" Style="{StaticResource ToggleSwitch}" Content="Reverse direction" Margin="0,10,0,0"
-																          Checked="chkRgbReverse_Changed" Unchecked="chkRgbReverse_Changed" />
+														</Border>
+														<Border Style="{StaticResource SettingsCard}" Padding="14">
+															<StackPanel>
+																<StackPanel x:Name="pnlRgbLight" Margin="0,0,0,4" Visibility="Collapsed">
+																	<TextBlock x:Name="lblRgbBrightness" Text="BRIGHTNESS" Style="{StaticResource SectionLabel}" />
+																	<Slider x:Name="sldRgbBrightness" Style="{StaticResource ModernSlider}" Maximum="100" Margin="0,0,0,10"
+																	        ValueChanged="sldRgbBrightness_ValueChanged" />
+																</StackPanel>
+																<Grid>
+																	<Grid.ColumnDefinitions>
+																		<ColumnDefinition Width="*" />
+																		<ColumnDefinition Width="90" />
+																	</Grid.ColumnDefinitions>
+																	<TextBlock Text="LEDs per fan" VerticalAlignment="Center" Foreground="{StaticResource TextBrush}" />
+																	<TextBox x:Name="txtRgbCount" Grid.Column="1" Style="{StaticResource ModernTextBox}" MaxLength="3"
+																	         KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
+																</Grid>
 															</StackPanel>
-															<StackPanel x:Name="pnlRgbLight" Margin="0,12,0,0" Visibility="Collapsed">
-																<TextBlock x:Name="lblRgbBrightness" Text="BRIGHTNESS" Style="{StaticResource SectionLabel}" />
-																<Slider x:Name="sldRgbBrightness" Style="{StaticResource ModernSlider}" Maximum="100" Margin="0,0,0,10"
-																        ValueChanged="sldRgbBrightness_ValueChanged" />
-																<TextBlock Text="LEDS PER FAN" Style="{StaticResource SectionLabel}" />
-																<TextBox x:Name="txtRgbCount" Style="{StaticResource ModernTextBox}" MaxLength="3" Width="90" HorizontalAlignment="Left"
-																         KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
-															</StackPanel>
-														</StackPanel>
-														<TextBlock x:Name="lblRgbStatus" Margin="2,12,0,0" TextWrapping="Wrap" Text="Waiting for the controller..."
-														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
+														</Border>
 													</StackPanel>
-												</Border>
+													<TextBlock x:Name="lblRgbStatus" Margin="2,0,0,12" TextWrapping="Wrap" Text="Waiting for the controller..."
+													           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
+												</StackPanel>
 											</StackPanel>
 										</TabItem>
 										<TabItem Header="Wi-Fi" Style="{StaticResource SubTab}">
