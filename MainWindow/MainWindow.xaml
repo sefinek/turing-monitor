@@ -338,20 +338,12 @@
 													<StackPanel x:Name="pnlRgb" IsEnabled="False">
 														<Border Style="{StaticResource SettingsCard}" Padding="14">
 															<StackPanel>
-																<TextBlock Text="PRESETS" Style="{StaticResource SectionLabel}" />
+																<TextBlock Text="EFFECTS" Style="{StaticResource SectionLabel}" />
+																<UniformGrid x:Name="pnlRgbEffects" Columns="4" Margin="-4,0,-4,0" />
+																<TextBlock Text="THEMES" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" />
+																<UniformGrid x:Name="pnlRgbThemes" Columns="4" Margin="-4,0,-4,0" />
+																<TextBlock x:Name="lblRgbMine" Text="MY PRESETS" Style="{StaticResource SectionLabel}" Margin="0,8,0,8" Visibility="Collapsed" />
 																<UniformGrid x:Name="pnlRgbPresets" Columns="4" Margin="-4,0,-4,0" />
-																<Grid x:Name="pnlRgbModified" Margin="0,8,0,0" Visibility="Collapsed">
-																	<Grid.ColumnDefinitions>
-																		<ColumnDefinition Width="*" />
-																		<ColumnDefinition Width="Auto" />
-																		<ColumnDefinition Width="Auto" />
-																	</Grid.ColumnDefinitions>
-																	<TextBlock x:Name="lblRgbModified" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource MutedBrush}"
-																	           FontSize="{StaticResource SecondaryFontSize}" />
-																	<Button x:Name="btnRgbPresetUpdate" Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Content="Save changes"
-																	        Click="btnRgbPresetUpdate_Click" />
-																	<Button x:Name="btnRgbPresetRestore" Grid.Column="2" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Click="btnRgbPresetRestore_Click" />
-																</Grid>
 																<TextBlock Text="SAVE CURRENT SETUP" Style="{StaticResource SectionLabel}" Margin="0,14,0,8" />
 																<Grid>
 																	<Grid.ColumnDefinitions>
@@ -369,10 +361,19 @@
 														</Border>
 														<Border Style="{StaticResource SettingsCard}" Padding="14">
 															<StackPanel>
-																<TextBlock Text="EFFECT" Style="{StaticResource SectionLabel}" />
-																<ComboBox x:Name="cmbRgbMode" Style="{StaticResource ModernComboBox}" SelectionChanged="cmbRgbMode_SelectionChanged" />
-																<TextBlock x:Name="lblRgbHint" Margin="2,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-																           FontSize="{StaticResource SecondaryFontSize}" />
+																<Grid>
+																	<Grid.ColumnDefinitions>
+																		<ColumnDefinition Width="*" />
+																		<ColumnDefinition Width="Auto" />
+																	</Grid.ColumnDefinitions>
+																	<StackPanel VerticalAlignment="Center">
+																		<TextBlock x:Name="lblRgbName" Text="EFFECT" Style="{StaticResource SectionLabel}" />
+																		<TextBlock x:Name="lblRgbHint" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+																		           FontSize="{StaticResource SecondaryFontSize}" />
+																	</StackPanel>
+																	<Button x:Name="btnRgbPresetRestore" Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" VerticalAlignment="Top"
+																	        Content="Restore defaults" Visibility="Collapsed" Click="btnRgbPresetRestore_Click" />
+																</Grid>
 																<StackPanel x:Name="pnlRgbSpeed" Margin="0,14,0,0" Visibility="Collapsed">
 																	<TextBlock x:Name="lblRgbSpeed" Text="SPEED" Style="{StaticResource SectionLabel}" />
 																	<Slider x:Name="sldRgbSpeed" Style="{StaticResource ModernSlider}" Minimum="1" Maximum="100" Value="50"

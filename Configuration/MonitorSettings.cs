@@ -39,8 +39,10 @@ public sealed class MonitorSettings
 
 	public LightingPreset[] LightingPresets { get; set; } = [];
 	public string ActiveLightingPreset { get; set; } = "";
+	// Changes made to built-in presets, their defaults stay in the app.
+	public LightingPreset[] LightingPresetChanges { get; set; } = [];
 
-	// Values, strings and an array which is only replaced, so a shallow copy is enough.
+	// Values, strings and arrays which are only replaced, so a shallow copy is enough.
 	public MonitorSettings Clone()
 	{
 		return (MonitorSettings)MemberwiseClone();

@@ -13,7 +13,7 @@ public partial class MainWindow
 	private static readonly RgbModeOption[] RgbModeOptions =
 	[
 		new("off", "Off", "The lights are off."),
-		new("static", "Static color", "One color on all fans.", RgbUses.Color, RgbEffects.Static),
+		new("static", "Static","One color on all fans.", RgbUses.Color, RgbEffects.Static),
 		new("breathe", "Breathing", "Slowly fades in and out.", RgbUses.Color | RgbUses.Speed, RgbEffects.Breathing),
 		new("breathe2", "Two-color breathing", "The two colors take turns breathing.", RgbUses.Color | RgbUses.Color2 | RgbUses.Speed, RgbEffects.DuoBreathing),
 		new("heartbeat", "Heartbeat", "Two quick beats and a pause.", RgbUses.Color | RgbUses.Speed, RgbEffects.Heartbeat),
@@ -36,16 +36,16 @@ public partial class MainWindow
 	private readonly string[] _rgbColors = [RgbColor.Default, "000000"];
 	private readonly string[] _rgbConfirmed = [RgbColor.Default, "000000"];
 	private DispatcherTimer? _rgbSendTimer;
+	private RgbModeOption? _rgbMode;
 	private int _rgbSlot;
 	private string _rgbSent = "";
 	private bool _showingRgb;
 
 	private void BuildRgbChoices()
 	{
-		if (cmbRgbMode.ItemsSource is not null)
+		if (pnlRgbSwatches.Children.Count > 0)
 			return;
 
-		cmbRgbMode.ItemsSource = RgbModeOptions;
 		ShowRgbPresets();
 
 		foreach (string color in RgbSwatches)
@@ -94,7 +94,8 @@ public partial class MainWindow
 		RgbModeOption? option = RgbModeOptions.FirstOrDefault(m => config.Mode == RgbConfig.EffectMode
 			? m.Effect?.Id == config.Effect
 			: m.Value == config.Mode);
-		cmbRgbMode.SelectedItem = option;
+		SetRgbMode(option);
+		FollowRgbMode(option);
 		if (txtRgbColor.IsKeyboardFocused)
 		{
 			_rgbColors[1 - _rgbSlot] = _rgbSlot == 0 ? config.Color2 : config.Color;
@@ -131,9 +132,9 @@ public partial class MainWindow
 			SendRgbCommand(RgbConfig.Request);
 	}
 
-	private void cmbRgbMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+	private void SetRgbMode(RgbModeOption? mode)
 	{
-		var mode = cmbRgbMode.SelectedItem as RgbModeOption;
+		_rgbMode = mode;
 		lblRgbHint.Text = mode?.Hint ?? "";
 		pnlRgbColor.Visibility = VisibleFor(mode, RgbUses.Color);
 		pnlRgbSlots.Visibility = VisibleFor(mode, RgbUses.Color2);
@@ -142,7 +143,6 @@ public partial class MainWindow
 		pnlRgbSpeed.Visibility = VisibleFor(mode, RgbUses.Speed);
 		pnlRgbDirection.Visibility = VisibleFor(mode, RgbUses.Direction);
 		pnlRgbLight.Visibility = mode is null || mode.Value == "off" ? Visibility.Collapsed : Visibility.Visible;
-		ScheduleRgbSend();
 	}
 
 	private static Visibility VisibleFor(RgbModeOption? mode, RgbUses uses)
@@ -238,7 +238,7 @@ public partial class MainWindow
 	private void SendRgbSettings()
 	{
 		_rgbSendTimer?.Stop();
-		if (cmbRgbMode.SelectedItem is not RgbModeOption mode)
+		if (_rgbMode is not { } mode)
 			return;
 
 		UpdateRgbPresetState();
@@ -261,6 +261,7 @@ public partial class MainWindow
 		_rgbConfirmed[0] = color;
 		_rgbConfirmed[1] = color2;
 		lblRgbStatus.Text = "Saving...";
+		RememberRgbSettings(mode);
 	}
 
 	private bool SendRgbCommand(string command)

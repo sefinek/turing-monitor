@@ -36,13 +36,13 @@ public static class RgbEffects
 
 	public static readonly RgbEffect Fire = new(new RgbEffectStep(200, "flicker", "ff1400", "ff9600"));
 
-	// Two rounds of triple flashes, a fast wig-wag, then spinning halves and a white strobe.
+	// Two rounds of triple flashes, a fast wig-wag, then spinning halves and a white flash without a pause after it.
 	public static readonly RgbEffect Police = new(
-		new(800, "split", "1", Blinks: 3), new(800, "split", "000000", "2", Blinks: 3),
-		new(800, "split", "1", Blinks: 3), new(800, "split", "000000", "2", Blinks: 3),
+		new(600, "split", "1", Blinks: 3), new(600, "split", "000000", "2", Blinks: 3),
+		new(600, "split", "1", Blinks: 3), new(600, "split", "000000", "2", Blinks: 3),
 		new(160, "split", "1"), new(160, "split", "000000", "2"),
 		new(160, "split", "1"), new(160, "split", "000000", "2"),
 		new(160, "split", "1"), new(160, "split", "000000", "2"),
 		new(1000, "split", "1", "2", Turns: 2),
-		new(320, "solid", "ffffff", Blinks: 2));
+		new(120, "solid", "ffffff"));
 }
