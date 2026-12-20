@@ -152,6 +152,7 @@ public partial class MainWindow : Window
 		_service.FanLineReceived -= OnFanLine;
 		_service.RunningChanged -= OnRunningChanged;
 		_service.FrameRendered -= OnFrameRendered;
+		FlushSettingsSave();
 		StopReadingsLoop();
 		_tray?.Dispose();
 		_service.Dispose();

@@ -10,7 +10,7 @@ using TuringMonitor.Sensors;
 namespace TuringMonitor.Devices;
 
 // Talks to the ESP32 fan controller: sends temperatures, receives "STATE pwm=45 rpm=1080,1530,1560" lines.
-public sealed class FanController(string port, string curve, ConcurrentQueue<string> commands, Action<string> onLine) : IDisposable
+public sealed class FanController(string port, string curve, string ntpServers, ConcurrentQueue<string> commands, Action<string> onLine) : IDisposable
 {
 	private const int BaudRate = 115200;
 	private const int MaxBufferLength = 4096;
@@ -23,6 +23,7 @@ public sealed class FanController(string port, string curve, ConcurrentQueue<str
 
 	private readonly StringBuilder _buffer = new();
 	private bool _failureLogged;
+	private bool _greet;
 	private SemanticVersion? _firmware;
 	private long _openedAt;
 	private long _nextCurve;
@@ -45,7 +46,13 @@ public sealed class FanController(string port, string curve, ConcurrentQueue<str
 		try
 		{
 			SerialPort serial = _serial ?? Open();
-			// Asked once per connection for the address, later changes are reported by the controller itself.
+			if (_greet)
+			{
+				serial.Write("hello\n");
+				_greet = false;
+			}
+
+			// Asked after connecting or a restart for the address, later changes are reported by the controller itself.
 			if (_nextCurve == 0)
 				serial.Write($"{WifiConfig.Request}\n");
 			serial.Write($"temps {Format(stats.CpuTempAvailable, stats.CpuTempC)} {Format(stats.GpuAvailable && stats.GpuTempC > 0, stats.GpuTempC)}\n");
@@ -53,6 +60,9 @@ public sealed class FanController(string port, string curve, ConcurrentQueue<str
 			if (Environment.TickCount64 >= _nextCurve)
 			{
 				serial.Write($"curve {curve}\n");
+				serial.Write($"ntp {ntpServers}\n");
+				// Off by default in the controller, the readings come from these lines.
+				serial.Write("watch\n");
 				// The controller has no clock, it needs this to timestamp its history.
 				serial.Write($"time {DateTimeOffset.UtcNow.ToUnixTimeSeconds()}\n");
 				serial.Write($"{FanFirmware.Request}\n");
@@ -97,6 +107,7 @@ public sealed class FanController(string port, string curve, ConcurrentQueue<str
 
 		_serial = serial;
 		_nextCurve = 0;
+		_greet = true;
 		_firmware = null;
 		_openedAt = Environment.TickCount64;
 		return serial;
@@ -138,6 +149,10 @@ public sealed class FanController(string port, string curve, ConcurrentQueue<str
 				continue;
 
 			onLine(line);
+
+			// A restarted controller has forgotten the curve and the readings.
+			if (line == "BOOT")
+				_nextCurve = 0;
 
 			if (FanFirmware.TryParse(line) is { } version)
 				ReportFirmware(version);

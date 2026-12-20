@@ -73,7 +73,8 @@ public sealed class MonitorService : IDisposable
 	// Independent of Start and Stop. Returns false when nothing changed.
 	public bool ConfigureFans(MonitorSettings settings)
 	{
-		return _fans.Configure(settings.FanControllerPort, FanCurve.Format(FanCurve.Parse(settings.FanCurve)));
+		return _fans.Configure(settings.FanControllerPort, FanCurve.Format(FanCurve.Parse(settings.FanCurve)),
+			NtpServers.Resolve(settings.NtpServers));
 	}
 
 	public void Start(MonitorSettings settings)

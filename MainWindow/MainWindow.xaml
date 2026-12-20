@@ -304,74 +304,157 @@
 									<TextBlock Text="CONNECTION" Style="{StaticResource SectionLabel}" />
 									<Border Style="{StaticResource SettingsCard}" Padding="14">
 										<StackPanel>
-											<TextBlock Text="ESP32 PORT" Style="{StaticResource SectionLabel}" />
-											<ComboBox x:Name="cmbFanPort" Style="{StaticResource ModernComboBox}" Margin="0,0,0,8" />
 											<Grid>
 												<Grid.ColumnDefinitions>
 													<ColumnDefinition Width="*" />
 													<ColumnDefinition Width="Auto" />
 												</Grid.ColumnDefinitions>
-												<StackPanel VerticalAlignment="Center">
-													<TextBlock x:Name="lblFirmware" Margin="0,0,0,4" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
-													           FontSize="{StaticResource SecondaryFontSize}" Text="Firmware: not connected." />
-													<TextBlock Text="Off disables the feature. Changes apply on save. The fans are controlled while the app runs, also without the display."
-													           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" />
-												</StackPanel>
-												<Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="140" Margin="12,0,0,0" VerticalAlignment="Center"
+												<ComboBox x:Name="cmbFanPort" Style="{StaticResource ModernComboBox}"
+												          ToolTip="ESP32 port. Off disables the feature, changes apply on save." />
+												<Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="140" Margin="8,0,0,0"
 												        Content="History charts" Click="btnFanHistory_Click" />
 											</Grid>
+											<TextBlock x:Name="lblFirmware" Margin="2,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+											           FontSize="{StaticResource SecondaryFontSize}" Text="Firmware: not connected." />
 										</StackPanel>
 									</Border>
-									<TextBlock Text="WI-FI" Style="{StaticResource SectionLabel}" />
-									<Border x:Name="cardWifi" Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardWifi_IsVisibleChanged">
-										<StackPanel>
-											<TextBlock Text="NETWORK NAME (2.4 GHz)" Style="{StaticResource SectionLabel}" />
-											<TextBox x:Name="txtWifiSsid" Style="{StaticResource ModernTextBox}" MaxLength="32" Margin="0,0,0,10" />
-											<TextBlock Text="PASSWORD" Style="{StaticResource SectionLabel}" />
-											<PasswordBox x:Name="txtWifiPassword" Style="{StaticResource ModernPasswordBox}" MaxLength="63" Margin="0,0,0,10" />
-											<TextBlock x:Name="lblWifiStatus" Margin="0,0,0,10" TextWrapping="Wrap"
-											           Text="The credentials are stored on the controller."
-											           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
-											<WrapPanel HorizontalAlignment="Right">
-												<Button Style="{StaticResource GhostButton}" MinWidth="88" Content="Refresh" Click="btnWifiRefresh_Click" />
-												<Button x:Name="btnWifiOpen" Style="{StaticResource GhostButton}" MinWidth="100" Margin="8,0,0,0" IsEnabled="False" Content="Open page" Click="btnWifiOpen_Click" />
-												<Button x:Name="btnWifiOff" Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0" Content="Turn off" Click="btnWifiOff_Click" />
-												<Button Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0" Content="Connect" Click="btnWifiConnect_Click" />
-											</WrapPanel>
-										</StackPanel>
-									</Border>
-									<TextBlock Text="FAN CURVE" Style="{StaticResource SectionLabel}" />
-									<Border Style="{StaticResource SettingsCard}" Padding="14">
-										<StackPanel>
-											<TextBlock Text="Drag the points. Temperature is the higher of CPU and GPU."
-											           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" Margin="0,0,0,10" />
-											<charts:FanCurveEditor x:Name="fanCurveEditor" Height="230" Margin="0,0,0,8" />
-											<Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" MinWidth="120"
-											        Content="Reset to default" Click="btnFanCurveReset_Click" />
-										</StackPanel>
-									</Border>
-									<TextBlock Text="SERIAL MONITOR" Style="{StaticResource SectionLabel}" />
-									<Border Style="{StaticResource SettingsCard}" Padding="14">
-										<StackPanel>
-											<TextBox x:Name="txtFanLog" IsVisibleChanged="txtFanLog_IsVisibleChanged" Height="240" IsReadOnly="True" Background="Transparent"
-											         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
-											         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
-											         FontFamily="Cascadia Mono, Consolas" FontSize="13" />
-											<Grid Margin="0,10,0,0">
-												<Grid.ColumnDefinitions>
-													<ColumnDefinition Width="*" />
-													<ColumnDefinition Width="Auto" />
-												</Grid.ColumnDefinitions>
-												<TextBox Grid.Column="0" x:Name="txtFanCommand" Style="{StaticResource ModernTextBox}" MaxLength="219"
-												         FontFamily="Cascadia Mono, Consolas" KeyDown="txtFanCommand_KeyDown"
-												         ToolTip="auto, 0-100, status, chip, info, uptime, log, help" />
-												<Button Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0"
-												        Content="Send" Click="btnFanSend_Click" />
-											</Grid>
-											<CheckBox x:Name="chkFanAutoScroll" Style="{StaticResource ToggleSwitch}" IsChecked="True" Margin="0,8,0,0"
-											          Content="Auto-scroll" Checked="chkFanAutoScroll_Checked" />
-										</StackPanel>
-									</Border>
+									<TabControl Style="{StaticResource SubTabs}">
+										<TabItem Header="Cooling" Style="{StaticResource SubTab}">
+											<StackPanel>
+												<Border Style="{StaticResource SettingsCard}" Padding="14">
+													<StackPanel>
+														<TextBlock Text="Drag the points. Temperature is the higher of CPU and GPU. At 35° and below the fans stop."
+														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" TextWrapping="Wrap" Margin="0,0,0,10" />
+														<charts:FanCurveEditor x:Name="fanCurveEditor" Height="230" Margin="0,0,0,8" />
+														<Button Style="{StaticResource GhostButton}" HorizontalAlignment="Right" MinWidth="120"
+														        Content="Reset to default" Click="btnFanCurveReset_Click" />
+													</StackPanel>
+												</Border>
+											</StackPanel>
+										</TabItem>
+										<TabItem Header="Lighting" Style="{StaticResource SubTab}">
+											<StackPanel>
+												<Border x:Name="cardRgb" Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardRgb_IsVisibleChanged">
+													<StackPanel>
+														<StackPanel x:Name="pnlRgb" IsEnabled="False">
+															<TextBlock Text="PRESETS" Style="{StaticResource SectionLabel}" />
+															<WrapPanel x:Name="pnlRgbPresets" Margin="0,0,0,4" />
+															<TextBlock Text="MODE" Style="{StaticResource SectionLabel}" />
+															<ComboBox x:Name="cmbRgbMode" Style="{StaticResource ModernComboBox}" SelectionChanged="cmbRgbMode_SelectionChanged" />
+															<TextBlock x:Name="lblRgbHint" Margin="2,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+															           FontSize="{StaticResource SecondaryFontSize}" />
+															<StackPanel x:Name="pnlRgbColor" Margin="0,12,0,0" Visibility="Collapsed">
+																<TextBlock Text="COLOR (RRGGBB)" Style="{StaticResource SectionLabel}" />
+																<UniformGrid x:Name="pnlRgbSlots" Rows="1" Margin="0,0,0,8">
+																	<RadioButton x:Name="btnRgbColor1" Style="{StaticResource GhostToggleButton}" GroupName="RgbSlot" IsChecked="True"
+																	             Margin="0,0,4,0" Checked="btnRgbSlot_Checked">
+																		<StackPanel Orientation="Horizontal">
+																			<Border x:Name="swRgbColor1" Width="16" Height="16" CornerRadius="8" Margin="0,0,8,0"
+																			        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" />
+																			<TextBlock Text="Main" />
+																		</StackPanel>
+																	</RadioButton>
+																	<RadioButton x:Name="btnRgbColor2" Style="{StaticResource GhostToggleButton}" GroupName="RgbSlot"
+																	             Margin="4,0,0,0" Checked="btnRgbSlot_Checked">
+																		<StackPanel Orientation="Horizontal">
+																			<Border x:Name="swRgbColor2" Width="16" Height="16" CornerRadius="8" Margin="0,0,8,0"
+																			        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" />
+																			<TextBlock Text="Second" />
+																		</StackPanel>
+																	</RadioButton>
+																</UniformGrid>
+																<TextBox x:Name="txtRgbColor" Style="{StaticResource ModernTextBox}" MaxLength="7" Margin="0,0,0,8"
+																         TextChanged="txtRgbColor_TextChanged" KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
+																<WrapPanel x:Name="pnlRgbSwatches" />
+																<charts:ColorPicker x:Name="rgbPicker" Height="110" ColorChanged="rgbPicker_ColorChanged" ColorPicked="rgbPicker_ColorPicked" />
+															</StackPanel>
+															<StackPanel x:Name="pnlRgbSpeed" Margin="0,12,0,0" Visibility="Collapsed">
+																<TextBlock x:Name="lblRgbSpeed" Text="SPEED" Style="{StaticResource SectionLabel}" />
+																<Slider x:Name="sldRgbSpeed" Style="{StaticResource ModernSlider}" Minimum="1" Maximum="100" Value="50"
+																        ValueChanged="sldRgbSpeed_ValueChanged" />
+																<CheckBox x:Name="chkRgbReverse" Style="{StaticResource ToggleSwitch}" Content="Reverse direction" Margin="0,10,0,0"
+																          Checked="chkRgbReverse_Changed" Unchecked="chkRgbReverse_Changed" />
+															</StackPanel>
+															<StackPanel x:Name="pnlRgbLight" Margin="0,12,0,0" Visibility="Collapsed">
+																<TextBlock x:Name="lblRgbBrightness" Text="BRIGHTNESS" Style="{StaticResource SectionLabel}" />
+																<Slider x:Name="sldRgbBrightness" Style="{StaticResource ModernSlider}" Maximum="100" Margin="0,0,0,10"
+																        ValueChanged="sldRgbBrightness_ValueChanged" />
+																<TextBlock Text="LEDS PER FAN" Style="{StaticResource SectionLabel}" />
+																<TextBox x:Name="txtRgbCount" Style="{StaticResource ModernTextBox}" MaxLength="3" Width="90" HorizontalAlignment="Left"
+																         KeyDown="txtRgb_KeyDown" LostKeyboardFocus="txtRgb_LostKeyboardFocus" />
+															</StackPanel>
+														</StackPanel>
+														<TextBlock x:Name="lblRgbStatus" Margin="2,12,0,0" TextWrapping="Wrap" Text="Waiting for the controller..."
+														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
+													</StackPanel>
+												</Border>
+											</StackPanel>
+										</TabItem>
+										<TabItem Header="Wi-Fi" Style="{StaticResource SubTab}">
+											<StackPanel>
+												<Border x:Name="cardWifi" Style="{StaticResource SettingsCard}" Padding="14" IsVisibleChanged="cardWifi_IsVisibleChanged">
+													<StackPanel>
+														<TextBlock Text="NETWORK NAME (2.4 GHz)" Style="{StaticResource SectionLabel}" />
+														<TextBox x:Name="txtWifiSsid" Style="{StaticResource ModernTextBox}" MaxLength="32" Margin="0,0,0,10" />
+														<TextBlock Text="PASSWORD" Style="{StaticResource SectionLabel}" />
+														<PasswordBox x:Name="txtWifiPassword" Style="{StaticResource ModernPasswordBox}" MaxLength="63" Margin="0,0,0,10" />
+														<TextBlock x:Name="lblWifiStatus" Margin="0,0,0,10" TextWrapping="Wrap"
+														           Text="The credentials are stored on the controller."
+														           Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
+														<WrapPanel HorizontalAlignment="Right">
+															<Button Style="{StaticResource GhostButton}" MinWidth="88" Content="Refresh" Click="btnWifiRefresh_Click" />
+															<Button x:Name="btnWifiOpen" Style="{StaticResource GhostButton}" MinWidth="100" Margin="8,0,0,0" IsEnabled="False" Content="Open page" Click="btnWifiOpen_Click" />
+															<Button x:Name="btnWifiOff" Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0" Content="Turn off" Click="btnWifiOff_Click" />
+															<Button Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0" Content="Connect" Click="btnWifiConnect_Click" />
+														</WrapPanel>
+													</StackPanel>
+												</Border>
+												<TextBlock Text="TIME SERVERS" Style="{StaticResource SectionLabel}" />
+												<Border Style="{StaticResource SettingsCard}" Padding="14">
+													<StackPanel>
+														<TextBox x:Name="txtNtpServers" Style="{StaticResource ModernTextBox}" MaxLength="200" Margin="0,0,0,8" TextChanged="txtNtpServers_TextChanged" />
+														<TextBlock x:Name="lblNtpHint" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" FontSize="{StaticResource SecondaryFontSize}" />
+													</StackPanel>
+												</Border>
+											</StackPanel>
+										</TabItem>
+										<TabItem Header="Console" Style="{StaticResource SubTab}">
+											<StackPanel>
+												<Border Style="{StaticResource SettingsCard}" Padding="14">
+													<StackPanel>
+														<TextBox x:Name="txtFanLog" IsVisibleChanged="txtFanLog_IsVisibleChanged" Height="240" IsReadOnly="True" Background="Transparent"
+														         Foreground="{StaticResource MutedBrush}" BorderThickness="0"
+														         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"
+														         FontFamily="Cascadia Mono, Consolas" FontSize="13" />
+														<Grid Margin="0,10,0,0">
+															<Grid.ColumnDefinitions>
+																<ColumnDefinition Width="*" />
+																<ColumnDefinition Width="Auto" />
+																<ColumnDefinition Width="Auto" />
+																<ColumnDefinition Width="Auto" />
+															</Grid.ColumnDefinitions>
+															<TextBox Grid.Column="0" x:Name="txtFanCommand" Style="{StaticResource ModernTextBox}" MaxLength="219"
+															         FontFamily="Cascadia Mono, Consolas" KeyDown="txtFanCommand_KeyDown"
+															         ToolTip="auto, 0-100, status, chip, info, uptime, log, help" />
+															<ToggleButton Grid.Column="1" x:Name="btnFanState" Style="{StaticResource GhostToggleButton}" Margin="8,0,0,0" Content="State"
+															              ToolTip="Show the STATE lines sent every second" />
+															<ToggleButton Grid.Column="2" x:Name="btnFanAutoScroll" Style="{StaticResource GhostToggleButton}" Margin="8,0,0,0"
+															              IsChecked="True" Content="Auto-scroll" Checked="btnFanAutoScroll_Checked" />
+															<Button Grid.Column="3" Style="{StaticResource GhostButton}" MinWidth="88" Margin="8,0,0,0"
+															        Content="Send" Click="btnFanSend_Click" />
+														</Grid>
+													</StackPanel>
+												</Border>
+												<TextBlock Text="CONTROLLER MEMORY" Style="{StaticResource SectionLabel}" />
+												<Border Style="{StaticResource SettingsCard}" Padding="14">
+													<WrapPanel HorizontalAlignment="Right">
+														<Button Style="{StaticResource GhostButton}" MinWidth="130" Content="Clear history" Click="btnFanClearHistory_Click" />
+														<Button Style="{StaticResource GhostButton}" MinWidth="130" Margin="8,0,0,0" Content="Factory reset" Click="btnFanFactoryReset_Click" />
+													</WrapPanel>
+												</Border>
+											</StackPanel>
+										</TabItem>
+									</TabControl>
 								</StackPanel>
 							</TabItem>
 

@@ -116,11 +116,11 @@ public sealed class PhotoSceneRenderer : IDisposable
 		DrawCaption(OfflineCaptions);
 
 		string since = (Culture.TwoLetterISOLanguageName == "pl" ? "od " : "since ") + now.ToString("ddd, dd MMM, ", Culture) + now.ToString("t", Culture);
-		int left = _panel.X + 14;
+		int right = _panel.Right - 14;
 		int top = _split ? 116 : _height - 100;
 		int textW = _panel.Width - 28;
-		DrawFitted("OFFLINE", 50, left, top, textW);
-		DrawFitted(since, 20, left, top + 64, textW);
+		DrawFittedRight("OFFLINE", 50, right, top, textW);
+		DrawFittedRight(since, 20, right, top + 64, textW);
 
 		DrawText("z", 22, _width - 78, _split ? 268 : 100);
 		DrawText("z", 30, _width - 58, _split ? 242 : 72);
@@ -213,9 +213,20 @@ public sealed class PhotoSceneRenderer : IDisposable
 
 	private void DrawFitted(string text, float size, float x, float y, float maxWidth)
 	{
+		DrawText(text, Fit(text, size, maxWidth).Size, x, y);
+	}
+
+	private void DrawFittedRight(string text, float size, float right, float y, float maxWidth)
+	{
+		(float fitted, float width) = Fit(text, size, maxWidth);
+		DrawText(text, fitted, right - width, y);
+	}
+
+	private (float Size, float Width) Fit(string text, float size, float maxWidth)
+	{
 		using var font = new Font("Segoe UI", size, FontStyle.Bold, GraphicsUnit.Pixel);
 		float width = _graphics.MeasureString(text, font, int.MaxValue, StringFormat.GenericTypographic).Width;
-		DrawText(text, width > maxWidth ? size * maxWidth / width : size, x, y);
+		return width > maxWidth ? (size * maxWidth / width, maxWidth) : (size, width);
 	}
 
 	private void DrawText(string text, float size, float x, float y)

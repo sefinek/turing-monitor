@@ -24,6 +24,8 @@ public partial class MainWindow
 	private FanHistoryWindow? _historyWindow;
 	private CancellationTokenSource? _historyDownload;
 	private bool _serialHistoryExpected;
+	private bool _stateRequested;
+	private bool _versionRequested;
 
 	// Called on the monitor thread. History rows feed the charts only, there can be tens of thousands.
 	private void OnFanLine(string line)
@@ -37,11 +39,7 @@ public partial class MainWindow
 			else if (line.StartsWith(FanHistory.End, StringComparison.Ordinal))
 			{
 				List<FanSample> samples = Interlocked.Exchange(ref _historySamples, new List<FanSample>());
-				Dispatcher.BeginInvoke(() =>
-				{
-					if (_serialHistoryExpected)
-						_historyWindow?.ShowSamples(samples, "USB");
-				});
+				Dispatcher.BeginInvoke(() => ShowSerialHistory(samples));
 			}
 			else if (FanHistory.TryParse(line) is { } sample)
 			{
@@ -59,9 +57,27 @@ public partial class MainWindow
 			return;
 		}
 
+		// A restart can follow a factory reset, which also resets the lighting.
+		if (line == "BOOT")
+			Dispatcher.BeginInvoke(() =>
+			{
+				if (cardRgb.IsVisible)
+					SendRgbCommand(RgbConfig.Request);
+			});
+
+		if (RgbConfig.TryParse(line) is { } rgb)
+			Dispatcher.BeginInvoke(() => ShowRgbConfig(rgb));
+
 		if (FanFirmware.TryParse(line) is { } version)
 		{
-			Dispatcher.BeginInvoke(() => ShowFirmware(version));
+			Dispatcher.BeginInvoke(() =>
+			{
+				ShowFirmware(version);
+				// Also asked for every 30 s, so it is listed only when typed.
+				if (_versionRequested)
+					AppendFanLine(line);
+				_versionRequested = false;
+			});
 			return;
 		}
 
@@ -72,6 +88,16 @@ public partial class MainWindow
 	{
 		if (_service.ConfigureFans(settings))
 			ResetFirmware();
+	}
+
+	private void ShowSerialHistory(IReadOnlyList<FanSample> samples)
+	{
+		if (_serialHistoryExpected && _historyWindow is not null)
+			_historyWindow.ShowSamples(samples, "USB");
+		else
+			AppendFanLine($"{samples.Count} history samples received, open History charts to see them.");
+
+		_serialHistoryExpected = false;
 	}
 
 	private void ShowFirmware(SemanticVersion version)
@@ -146,6 +172,14 @@ public partial class MainWindow
 
 	private void AppendFanLine(string line)
 	{
+		// The controller sends its state every second, which would bury everything else.
+		if (line.StartsWith("STATE ", StringComparison.Ordinal) && btnFanState.IsChecked != true)
+		{
+			if (!_stateRequested)
+				return;
+			_stateRequested = false;
+		}
+
 		_fanLines.Enqueue(line);
 		while (_fanLines.Count > MaxFanLines)
 			_fanLines.Dequeue();
@@ -155,13 +189,13 @@ public partial class MainWindow
 			return;
 
 		// Appending leaves the view where it is, while rebuilding would move the lines under the reader.
-		if (chkFanAutoScroll.IsChecked != true && ++_linesSinceRebuild < MaxPausedFanLines && txtFanLog.Text.Length > 0)
+		if (btnFanAutoScroll.IsChecked != true && ++_linesSinceRebuild < MaxPausedFanLines && txtFanLog.Text.Length > 0)
 			txtFanLog.AppendText(Environment.NewLine + line);
 		else
 			ShowFanLines();
 	}
 
-	private void chkFanAutoScroll_Checked(object sender, RoutedEventArgs e)
+	private void btnFanAutoScroll_Checked(object sender, RoutedEventArgs e)
 	{
 		// Also raised while the markup loads, before the box exists.
 		if (txtFanLog is not null)
@@ -179,10 +213,30 @@ public partial class MainWindow
 		_linesSinceRebuild = 0;
 		double offset = txtFanLog.VerticalOffset;
 		txtFanLog.Text = string.Join(Environment.NewLine, _fanLines);
-		if (chkFanAutoScroll.IsChecked == true)
+		if (btnFanAutoScroll.IsChecked == true)
 			txtFanLog.ScrollToEnd();
 		else
 			txtFanLog.ScrollToVerticalOffset(offset);
+	}
+
+	private void btnFanClearHistory_Click(object sender, RoutedEventArgs e)
+	{
+		ConfirmFanCommand("log clear", "Erase the history recorded by the fan controller?");
+	}
+
+	private void btnFanFactoryReset_Click(object sender, RoutedEventArgs e)
+	{
+		ConfirmFanCommand("factory reset",
+			"Erase the history and all settings of the fan controller, including Wi-Fi?\n\nThe fan curve and time servers saved in this app are sent to it again.");
+	}
+
+	private void ConfirmFanCommand(string command, string question)
+	{
+		if (MessageBox.Show(this, question, "Fan controller", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+			return;
+
+		if (!_service.SendFanCommand(command))
+			AppendFanLine(FanDisabledMessage);
 	}
 
 	private void txtFanCommand_KeyDown(object sender, KeyEventArgs e)
@@ -205,9 +259,30 @@ public partial class MainWindow
 		if (command.Length == 0)
 			return;
 
-		if (_service.SendFanCommand(command))
+		string[] words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+		string name = words[0].ToLowerInvariant();
+
+		// The app needs the readings, so these two only show and hide them here.
+		if (name is "watch" or "quiet")
+		{
+			btnFanState.IsChecked = name == "watch";
+			AppendFanLine(name == "watch" ? "STATE lines are shown." : "STATE lines are hidden.");
 			txtFanCommand.Clear();
-		else
+			return;
+		}
+
+		if (!_service.SendFanCommand(command))
+		{
 			AppendFanLine(FanDisabledMessage);
+			return;
+		}
+
+		_stateRequested = name == "status";
+		_versionRequested = name == "version";
+		if (name == "log")
+			_serialHistoryExpected = false;
+		if (name is "curve" or "ntp" && words.Length > 1)
+			AppendFanLine($"The app sends its own {(name == "curve" ? "fan curve" : "time servers")} again within 30 s, change them in the {(name == "curve" ? "Cooling" : "Wi-Fi")} tab.");
+		txtFanCommand.Clear();
 	}
 }

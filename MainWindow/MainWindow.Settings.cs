@@ -4,6 +4,7 @@ using System.IO;
 using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using TuringMonitor.Configuration;
 using TuringMonitor.Display;
@@ -19,6 +20,7 @@ public partial class MainWindow
 {
 	private const string FanPortOff = "Off";
 	private bool _pendingUpdate;
+	private DispatcherTimer? _settingsSaveTimer;
 
 	private void InitializeOptionLists(List<ThemeItem> themes)
 	{
@@ -228,6 +230,7 @@ public partial class MainWindow
 		_settings.DiskDrive = (cmbDisk.SelectedItem as DiskOption)?.Root ?? "";
 		_settings.FanControllerPort = cmbFanPort.SelectedItem is string fanPort && fanPort != FanPortOff ? fanPort : "";
 		_settings.FanCurve = ReadFanCurve();
+		ReadNtpServers();
 		_settings.ExitWhenNoEthernet = chkExitWhenNoEthernet.IsChecked == true;
 		_settings.ExitWhenAway = chkExitWhenAway.IsChecked == true;
 		_settings.AutoReconnect = chkAutoReconnect.IsChecked == true;
@@ -360,6 +363,7 @@ public partial class MainWindow
 
 		LoadFanPorts();
 		LoadFanCurve(_settings.FanCurve);
+		LoadNtpServers();
 	}
 
 	// A saved port stays on the list while the controller is unplugged, so saving does not turn it off.
@@ -480,6 +484,24 @@ public partial class MainWindow
 		if (!IsLoaded)
 			return;
 		_settings.Brightness = (int)e.NewValue;
+		ScheduleSettingsSave();
+	}
+
+	// A dragged slider changes many times a second, so the file is written once it settles.
+	private void ScheduleSettingsSave()
+	{
+		_settingsSaveTimer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background,
+			(_, _) => FlushSettingsSave(), Dispatcher);
+		_settingsSaveTimer.Stop();
+		_settingsSaveTimer.Start();
+	}
+
+	private void FlushSettingsSave()
+	{
+		if (_settingsSaveTimer is not { IsEnabled: true })
+			return;
+
+		_settingsSaveTimer.Stop();
 		SettingsStore.Save(_settings);
 	}
 

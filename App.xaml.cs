@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using NLog;
 using TuringMonitor.Configuration;
@@ -29,6 +32,7 @@ public partial class App : Application
 		var timer = Stopwatch.StartNew();
 		if (SmokeTest.IsRequested(e.Args)) SmokeTest.Start();
 		Logger.Info("Application started");
+		EventManager.RegisterClassHandler(typeof(ComboBox), UIElement.PreviewMouseWheelEvent, new MouseWheelEventHandler(OnComboBoxMouseWheel));
 
 		DispatcherUnhandledException += OnDispatcherUnhandledException;
 		AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
@@ -54,6 +58,17 @@ public partial class App : Application
 		AppLog.Debug($"Startup: main window created after {timer.ElapsedMilliseconds} ms");
 		if (SmokeTest.Enabled) _mainWindow.ContentRendered += OnSmokeTestWindowRendered;
 		_mainWindow.Show();
+	}
+
+	// A focused list would change its value while the page is being scrolled, so the wheel goes to the page.
+	private static void OnComboBoxMouseWheel(object sender, MouseWheelEventArgs e)
+	{
+		if (sender is not ComboBox { IsDropDownOpen: false } comboBox)
+			return;
+
+		e.Handled = true;
+		var forwarded = new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = UIElement.MouseWheelEvent };
+		(VisualTreeHelper.GetParent(comboBox) as UIElement)?.RaiseEvent(forwarded);
 	}
 
 	private void OnSmokeTestWindowRendered(object? sender, EventArgs e)

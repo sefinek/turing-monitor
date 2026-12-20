@@ -30,9 +30,9 @@ public sealed class FanService(SharedSensors sensors) : IDisposable
 	}
 
 	// An empty port turns the feature off. Returns false when nothing changed.
-	public bool Configure(string port, string curve)
+	public bool Configure(string port, string curve, string ntpServers)
 	{
-		Target? target = port.Length == 0 ? null : new Target(port, curve);
+		Target? target = port.Length == 0 ? null : new Target(port, curve, ntpServers);
 		if (target == _target)
 			return false;
 
@@ -69,7 +69,7 @@ public sealed class FanService(SharedSensors sensors) : IDisposable
 					controller?.Dispose();
 					controller = target is null
 						? null
-						: new FanController(target.Port, target.Curve, _commands, line => LineReceived?.Invoke(line));
+						: new FanController(target.Port, target.Curve, target.NtpServers, _commands, line => LineReceived?.Invoke(line));
 					active = target;
 				}
 
@@ -88,5 +88,5 @@ public sealed class FanService(SharedSensors sensors) : IDisposable
 		controller?.Dispose();
 	}
 
-	private sealed record Target(string Port, string Curve);
+	private sealed record Target(string Port, string Curve, string NtpServers);
 }

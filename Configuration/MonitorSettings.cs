@@ -25,6 +25,8 @@ public sealed class MonitorSettings
 	public string DiskDrive { get; set; } = "";
 	public string FanControllerPort { get; set; } = "";
 	public string FanCurve { get; set; } = Devices.FanCurve.Default;
+	// Empty means the default for the user's region.
+	public string NtpServers { get; set; } = "";
 	public bool ExitWhenNoEthernet { get; set; }
 	public bool ExitWhenAway { get; set; }
 	public bool AutoReconnect { get; set; } = true;

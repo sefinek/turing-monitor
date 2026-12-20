@@ -14,7 +14,7 @@ public static class FanHistoryDownload
 	// 0 minutes means the whole history.
 	public static async Task<IReadOnlyList<FanSample>> GetAsync(IPAddress address, int minutes, CancellationToken token)
 	{
-		string csv = await Client.GetStringAsync($"http://{address}/api/v1/history.csv?minutes={minutes}", token);
+		string csv = await Client.GetStringAsync($"http://{address}/api/v1/history.csv?minutes={minutes}", token).ConfigureAwait(false);
 		if (!csv.StartsWith("time_utc,", StringComparison.Ordinal))
 			throw new InvalidDataException("The response is not a fan history.");
 

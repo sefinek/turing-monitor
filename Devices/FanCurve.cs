@@ -9,7 +9,7 @@ public static class FanCurve
 {
 	public const int PointCount = 5;
 	public const int MaxTemperature = 100;
-	public const string Default = "50:25 60:35 70:55 80:80 87:100";
+	public const string Default = "40:20 55:40 70:60 80:80 85:100";
 
 	public static FanCurvePoint[] Parse(string text)
 	{

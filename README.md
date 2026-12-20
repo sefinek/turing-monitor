@@ -33,7 +33,7 @@ winget install Sefinek.TuringMonitor
 - **Update checking** - optional, queries this repository's GitHub Releases on startup.
 
 ## Fan controller
-Optionally, the app sends CPU and GPU temperatures to an ESP32 fan controller and shows the fan speed on built-in dashboard 2. Off by default. The fans are controlled while the app runs, independently of the display and the Start/Stop buttons. Select the ESP32 COM port in the **Fan Controller** settings tab and save, which also has the fan curve, a serial monitor and charts of the history recorded by the controller, with CSV export. The controller Wi-Fi can be set up there too, it then serves its own web page with charts. The firmware and wiring are in [esp32-cooling-pad](https://github.com/sefinek/esp32-cooling-pad).
+Optionally, the app sends CPU and GPU temperatures to an ESP32 fan controller and shows the fan speed on built-in dashboard 2. Off by default. The fans are controlled while the app runs, independently of the display and the Start/Stop buttons. Select the ESP32 COM port in the **Fan Controller** settings tab and save, which also has the fan curve, a serial monitor and charts of the history recorded by the controller, with CSV export. The ARGB lighting of the fans is set there too. The time servers of the controller (Polish ones by default for users in Poland) and its Wi-Fi can be set up there too, it then serves its own web page with charts. The firmware and wiring are in [esp32-cooling-pad](https://github.com/sefinek/esp32-cooling-pad).
 
 ## Requirements
 - Windows build 19041 (Windows 10 version 2004) or newer. The ARM64 installer requires Windows 11 (build 22000 or newer).
