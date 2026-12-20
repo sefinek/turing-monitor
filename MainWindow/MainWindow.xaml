@@ -327,7 +327,7 @@
 										<TabItem Header="Cooling" Style="{StaticResource SubTab}">
 											<StackPanel>
 												<Border Style="{StaticResource SettingsCard}" Padding="14">
-													<charts:FanPreview x:Name="fanSpeedPreview" AutomationProperties.Name="Fan speeds" Height="150" ShowRpm="True" />
+													<charts:FanPreview x:Name="fanSpeedPreview" AutomationProperties.Name="Fan speeds" Height="150" />
 												</Border>
 												<Border Style="{StaticResource SettingsCard}" Padding="14">
 													<StackPanel>

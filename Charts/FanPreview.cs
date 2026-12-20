@@ -11,7 +11,6 @@ public sealed record FanPreviewState(RgbFrame Frame, int Speed, int Brightness);
 public sealed class FanPreview : FrameworkElement
 {
 	private const int FanCount = FanHistory.FanCount;
-	private const double CaptionHeight = 22;
 
 	// Scaled down, at the real rate the blades would seem to stand still or turn backwards.
 	private const double RpmPerShownTurn = 1000;
@@ -52,8 +51,6 @@ public sealed class FanPreview : FrameworkElement
 
 	public Func<FanStatus?>? Fans { get; set; }
 
-	public bool ShowRpm { get; set; }
-
 	private void Advance(object? sender, EventArgs e)
 	{
 		float elapsed = MathF.Min((float)_clock.Elapsed.TotalMilliseconds, 500);
@@ -76,9 +73,8 @@ public sealed class FanPreview : FrameworkElement
 
 	protected override void OnRender(DrawingContext dc)
 	{
-		double height = ActualHeight - (ShowRpm ? CaptionHeight : 0);
 		double slot = ActualWidth / FanCount;
-		double radius = Math.Min(slot, height) / 2 - 8;
+		double radius = Math.Min(slot, ActualHeight) / 2 - 8;
 		if (radius <= 10)
 			return;
 
@@ -91,7 +87,7 @@ public sealed class FanPreview : FrameworkElement
 
 		for (int fan = 0; fan < FanCount; fan++)
 		{
-			var center = new Point(slot * (fan + 0.5), height / 2);
+			var center = new Point(slot * (fan + 0.5), ActualHeight / 2);
 			dc.DrawEllipse(FrameBrush, RimPen, center, radius, radius);
 			dc.PushTransform(new TranslateTransform(center.X, center.Y));
 			dc.PushTransform(new ScaleTransform(radius, radius));
@@ -115,12 +111,11 @@ public sealed class FanPreview : FrameworkElement
 				dc.DrawEllipse(colors[i].Core, null, point, led, led);
 			}
 
-			if (ShowRpm)
-				DrawCaption(dc, fan, center.X, height);
+			DrawRpm(dc, fan, new Point(center.X + radius * 0.75, center.Y - radius));
 		}
 	}
 
-	private void DrawCaption(DrawingContext dc, int fan, double x, double y)
+	private void DrawRpm(DrawingContext dc, int fan, Point corner)
 	{
 		int? rpm = Rpm(fan);
 		bool stopped = rpm == 0 && _fans?.PwmPercent > 0;
@@ -128,7 +123,7 @@ public sealed class FanPreview : FrameworkElement
 		var text = new FormattedText(caption, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, CaptionTypeface,
 			(double)FindResource("SecondaryFontSize"), stopped ? Brushes.Orange : CaptionBrush, null, TextFormattingMode.Display,
 			VisualTreeHelper.GetDpi(this).PixelsPerDip);
-		dc.DrawText(text, new Point(x - text.Width / 2, y));
+		dc.DrawText(text, corner);
 	}
 
 	private (Brush Core, Brush? Glow) LedBrushes(int index)
