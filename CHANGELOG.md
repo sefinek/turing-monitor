@@ -1,6 +1,6 @@
 # Changelog
 
-# 0.3.0
+## 0.3.0
 
 1. Added support for my DIY laptop cooling pad. ESP32 firmware: https://github.com/sefinek/esp32-cooling-pad
 2. Other improvements and bug fixes.
