@@ -1,28 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
+		<TargetFramework>net11.0-windows</TargetFramework>
 		<RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
 		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
 		<UseWPF>true</UseWPF>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
 		<AssemblyName>Turing Monitor</AssemblyName>
 		<RootNamespace>TuringMonitor</RootNamespace>
 		<ApplicationManifest>app.manifest</ApplicationManifest>
 		<ApplicationIcon>app.ico</ApplicationIcon>
 
-		<Title>Turing Monitor</Title>
-		<FileDescription>System monitor for Turing Smart Screen displays with dashboard and theme rendering.</FileDescription>
+		<Description>System monitor for Turing Smart Screen displays with dashboard and theme rendering.</Description>
 
 		<PackageProjectUrl>https://github.com/sefinek/turing-monitor</PackageProjectUrl>
 		<PackageTags>Turing;SmartScreen;Monitor;Hardware;Dashboard</PackageTags>
 
-		<SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
-
-		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-
 		<DefaultItemExcludes>$(DefaultItemExcludes);TuringMonitor.Tests\**</DefaultItemExcludes>
-
 		<!-- Lower memory: no background GC thread, and no PGO instrumentation overhead in a long-running tray app. -->
 		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
 		<TieredPGO>false</TieredPGO>
@@ -40,22 +35,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Resource Include="app.ico" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Update="NLog.config;README.md;LICENSE">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
+		<!-- Fonts no bundled theme refers to (about 170 MB); they stay in the repository but are not shipped. -->
+		<UnusedFonts Include="data\fonts\BoutiqueBitmap9x9\**;data\fonts\Cubic_11\**;data\fonts\GlowSansSC-Compressed\**" />
+		<UnusedFonts Include="data\fonts\misaki\**;data\fonts\NotoColorEmoji\**;data\fonts\SourceHanSansCN\**" />
+		<Content Include="data\**" Exclude="@(UnusedFonts);data\fonts\**\*_preview.png;data\**\*.xcf;data\**\*.svg;data\**\*.gs2;data\**\*.py" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<None Remove="data\**" />
-		<!-- Fonts no bundled theme refers to (about 170 MB); they stay in the repository but are not shipped. -->
-		<UnusedFonts Include="data\fonts\BoutiqueBitmap9x9\**;data\fonts\Cubic_11\**;data\fonts\GlowSansSC-Compressed\**" />
-		<UnusedFonts Include="data\fonts\misaki\**;data\fonts\NotoColorEmoji\**;data\fonts\SourceHanSansCN\**" />
-		<Content Include="data\**" Exclude="@(UnusedFonts);data\fonts\**\*_preview.png;data\**\*.xcf;data\**\*.svg;data\**\*.gs2;data\**\*.py">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</Content>
+		<None Update="LICENSE;NLog.config;README.md" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="app.ico" />
 	</ItemGroup>
 </Project>
