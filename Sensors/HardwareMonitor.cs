@@ -11,7 +11,6 @@ public sealed class HardwareMonitor : IDisposable
 	private readonly IHardware? _cpu;
 	private readonly int _cpuBaseMhz;
 	private readonly IHardware? _gpu;
-	private readonly UpdateVisitor _visitor = new();
 	private PerformanceCounter? _cpuPerfCounter;
 	private bool _cpuPerfCounterTried;
 
@@ -50,10 +49,9 @@ public sealed class HardwareMonitor : IDisposable
 
 	public void Read(SystemStats stats)
 	{
-		_computer.Accept(_visitor);
-
 		if (_cpu is not null)
 		{
+			Update(_cpu);
 			stats.CpuClockMhz = ReadCpuClockMhz(_cpu);
 
 			double temp = CpuTemperature(_cpu);
@@ -68,6 +66,7 @@ public sealed class HardwareMonitor : IDisposable
 		if (_gpu is null)
 			return;
 
+		Update(_gpu);
 		stats.GpuAvailable = true;
 		stats.GpuName = _gpu.Name;
 
@@ -170,26 +169,10 @@ public sealed class HardwareMonitor : IDisposable
 		return value is > 0 and < 150 ? value : null;
 	}
 
-	private sealed class UpdateVisitor : IVisitor
+	private static void Update(IHardware hardware)
 	{
-		public void VisitComputer(IComputer computer)
-		{
-			computer.Traverse(this);
-		}
-
-		public void VisitHardware(IHardware hardware)
-		{
-			hardware.Update();
-			foreach (IHardware sub in hardware.SubHardware)
-				sub.Accept(this);
-		}
-
-		public void VisitSensor(ISensor sensor)
-		{
-		}
-
-		public void VisitParameter(IParameter parameter)
-		{
-		}
+		hardware.Update();
+		foreach (IHardware sub in hardware.SubHardware)
+			Update(sub);
 	}
 }

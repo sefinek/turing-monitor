@@ -324,6 +324,7 @@ public sealed class MonitorService : IDisposable
 		int frameBytes = w * h * 2;
 		byte[] bufferA = new byte[frameBytes];
 		byte[] bufferB = new byte[frameBytes];
+		byte[] region = new byte[w * BandHeight * 2];
 		byte[]? prev = null;
 		bool useA = true;
 		long frameNo = 0;
@@ -345,7 +346,7 @@ public sealed class MonitorService : IDisposable
 			ImageSerializer.WriteRgb565LittleEndian(frame, new Rectangle(0, 0, w, h), current);
 
 			FrameRendered?.Invoke(frame);
-			PushDirtyBands(screen, w, h, current, prev, token);
+			PushFrame(screen, w, h, current, prev, region, token);
 
 #if DEBUG
 			if (frameNo == 1 || frameNo % 5 == 0)
@@ -451,7 +452,7 @@ public sealed class MonitorService : IDisposable
 			ImageSerializer.WriteRgb565LittleEndian(frame, new Rectangle(0, 0, w, h), current);
 
 			FrameRendered?.Invoke(frame);
-			PushDirtySpans(screen, w, h, current, prev, region, token);
+			PushFrame(screen, w, h, current, prev, region, token);
 			prev = current;
 
 			if (token.WaitHandle.WaitOne(PhotoStepMs))
@@ -517,66 +518,24 @@ public sealed class MonitorService : IDisposable
 		return true;
 	}
 
-	// Like PushDirtyBands, but sends only the changed columns of each band, which keeps small animations cheap.
-	private static void PushDirtySpans(TuringScreenRevA screen, int w, int h, byte[] frame, byte[]? prev, byte[] region, CancellationToken token)
+	private static void PushFrame(TuringScreenRevA screen, int w, int h, byte[] frame, byte[]? prev, byte[] region, CancellationToken token)
 	{
-		if (prev is null)
-		{
-			PushDirtyBands(screen, w, h, frame, null, token);
-			return;
-		}
-
 		for (int y = 0; y < h; y += BandHeight)
 		{
 			if (token.IsCancellationRequested) return;
 
 			int bandH = Math.Min(BandHeight, h - y);
-			int left = w;
-			int right = -1;
-			for (int row = y; row < y + bandH; row++)
+			if (prev is null)
 			{
-				ReadOnlySpan<byte> now = frame.AsSpan(row * w * 2, w * 2);
-				ReadOnlySpan<byte> before = prev.AsSpan(row * w * 2, w * 2);
-				int first = now.CommonPrefixLength(before);
-				if (first == now.Length)
-					continue;
-
-				int last = now.Length - 1;
-				while (now[last] == before[last])
-					last--;
-
-				left = Math.Min(left, first / 2);
-				right = Math.Max(right, last / 2);
+				screen.DisplayRegionRaw(0, y, w, bandH, frame, y * w * 2, bandH * w * 2);
+				continue;
 			}
 
-			if (right < 0)
+			if (!FrameDiff.TryFindChangedColumns(frame, prev, w, y, bandH, out int left, out int columns))
 				continue;
 
-			int spanW = right - left + 1;
-			for (int row = 0; row < bandH; row++)
-				Array.Copy(frame, ((y + row) * w + left) * 2, region, row * spanW * 2, spanW * 2);
-
-			screen.DisplayRegionRaw(left, y, spanW, bandH, region, 0, spanW * bandH * 2);
-		}
-	}
-
-	private static void PushDirtyBands(TuringScreenRevA screen, int w, int h, byte[] frame, byte[]? prev, CancellationToken token)
-	{
-		int rowBytes = w * 2;
-		bool full = prev is null;
-
-		for (int y = 0; y < h; y += BandHeight)
-		{
-			if (token.IsCancellationRequested) return;
-
-			int bandH = Math.Min(BandHeight, h - y);
-			int start = y * rowBytes;
-			int len = bandH * rowBytes;
-
-			if (!full && frame.AsSpan(start, len).SequenceEqual(prev.AsSpan(start, len)))
-				continue;
-
-			screen.DisplayRegionRaw(0, y, w, bandH, frame, start, len);
+			FrameDiff.CopyRegion(frame, w, left, y, columns, bandH, region);
+			screen.DisplayRegionRaw(left, y, columns, bandH, region, 0, columns * bandH * 2);
 		}
 	}
 }

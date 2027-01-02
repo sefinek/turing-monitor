@@ -47,7 +47,15 @@ public sealed class FanPreview : FrameworkElement
 	}
 
 	// Without it there are no LEDs at all, while a null result means the lights are off.
-	public Func<FanPreviewState?>? State { get; set; }
+	public Func<FanPreviewState?>? State
+	{
+		get;
+		set
+		{
+			field = value;
+			InvalidateVisual();
+		}
+	}
 
 	public Func<FanStatus?>? Fans { get; set; }
 
@@ -55,15 +63,24 @@ public sealed class FanPreview : FrameworkElement
 	{
 		float elapsed = MathF.Min((float)_clock.Elapsed.TotalMilliseconds, 500);
 		_clock.Restart();
-		_state = State?.Invoke();
+		FanPreviewState? state = State?.Invoke();
+		FanStatus? fans = Fans?.Invoke();
+		bool changed = state != _state || !ReferenceEquals(fans, _fans);
+		_state = state;
+		_fans = fans;
 		if (_state is not null)
 			_cycle = (_cycle + elapsed * RgbFrame.Rate(_state.Speed) / _state.Frame.Period) % RgbFrame.CycleWrap;
 
-		_fans = Fans?.Invoke();
+		bool spinning = false;
 		for (int fan = 0; fan < FanCount; fan++)
-			_angles[fan] = (_angles[fan] + elapsed / 1000 * (Rpm(fan) ?? 0) / RpmPerShownTurn * 360) % 360;
+		{
+			int rpm = Rpm(fan) ?? 0;
+			spinning |= rpm > 0;
+			_angles[fan] = (_angles[fan] + elapsed / 1000 * rpm / RpmPerShownTurn * 360) % 360;
+		}
 
-		InvalidateVisual();
+		if (changed || spinning || _state is not null)
+			InvalidateVisual();
 	}
 
 	private int? Rpm(int fan)
@@ -141,7 +158,7 @@ public sealed class FanPreview : FrameworkElement
 		double level = 0.4 + 0.6 * _state.Brightness / 100.0;
 		var core = Color.FromArgb((byte)(255 * level), color.R, color.G, color.B);
 		var glow = Color.FromArgb((byte)(strongest * level * 0.22), color.R, color.G, color.B);
-		return (new SolidColorBrush(core), new SolidColorBrush(glow));
+		return (Frozen(core), Frozen(glow));
 	}
 
 	// A swept blade of a fan with radius 1, in degrees clockwise from the top and distance from the center.
