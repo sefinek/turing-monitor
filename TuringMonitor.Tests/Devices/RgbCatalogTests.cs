@@ -53,7 +53,7 @@ public sealed class RgbCatalogTests
 	public void SmallRingShowsOnlyAPartOfTheSpectrum()
 	{
 		var ring = new RgbFrame(null, 0, 0, 0, 8, 60);
-		var strip = ring with { Count = 40 };
+		RgbFrame strip = ring with { Count = 40 };
 
 		for (int led = 0; led < ring.Count; led++)
 			Assert.AreEqual(strip.Led(led, 0.3f), ring.Led(led, 0.3f));

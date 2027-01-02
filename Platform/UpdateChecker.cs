@@ -16,9 +16,15 @@ public static class UpdateChecker
 
 	private static readonly HttpClient Http = CreateClient();
 
-	public static NuGetVersion CurrentVersion { get; } = NuGetVersion.Parse(typeof(UpdateChecker).Assembly
-		                                                                        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-	                                                                        ?? typeof(UpdateChecker).Assembly.GetName().Version?.ToString() ?? "0.0.0");
+	public static NuGetVersion CurrentVersion { get; } = NuGetVersion.Parse(ReadAssemblyVersion());
+
+	private static string ReadAssemblyVersion()
+	{
+		Assembly assembly = typeof(UpdateChecker).Assembly;
+		return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+			?? assembly.GetName().Version?.ToString()
+			?? "0.0.0";
+	}
 
 	public static async Task<(bool Succeeded, UpdateInfo? Update)> CheckAsync()
 	{

@@ -59,11 +59,13 @@ public partial class MainWindow
 
 		// A restart can follow a factory reset, which also resets the lighting.
 		if (line == "BOOT")
+		{
 			Dispatcher.BeginInvoke(() =>
 			{
 				lightingPanel.RequestConfig();
 				_service.SendFanCommand(FanStats.Request);
 			});
+		}
 
 		if (FanStats.TryParse(line) is { } stats)
 			Dispatcher.BeginInvoke(() => ShowFanStats(stats));

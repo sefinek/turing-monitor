@@ -5,7 +5,8 @@ namespace TuringMonitor.Devices;
 
 // ARGB settings kept by the controller:
 // "RGB mode=wave color=ff8800 color2=000000 speed=50 direction=0 brightness=50 count=30 effect=00000000".
-public sealed partial record RgbConfig(string Mode, string Color, string Color2, int Speed, int Direction, int Brightness, int Count, string Effect,
+public sealed partial record RgbConfig(
+	string Mode, string Color, string Color2, int Speed, int Direction, int Brightness, int Count, string Effect,
 	string? Order = null)
 {
 	// The order in which the LEDs expect the channels, the first one is the most common.
@@ -18,7 +19,7 @@ public sealed partial record RgbConfig(string Mode, string Color, string Color2,
 	// Plays the steps of the stored RgbEffect.
 	public const string EffectMode = "effect";
 
-	private static readonly string[] Modes =["off", "rainbow", EffectMode];
+	private static readonly string[] Modes = ["off", "rainbow", EffectMode];
 
 	public static RgbConfig? TryParse(string line)
 	{

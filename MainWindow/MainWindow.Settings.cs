@@ -365,8 +365,8 @@ public partial class MainWindow
 		// A missing theme falls back to the dashboard chosen last.
 		ThemeItem[] items = cmbTheme.Items.OfType<ThemeItem>().ToArray();
 		cmbTheme.SelectedItem = items.FirstOrDefault(t => !t.IsDashboard && t.Name == _settings.ThemeName)
-		                        ?? items.FirstOrDefault(t => t.DashboardStyle == _settings.DashboardStyle)
-		                        ?? items.First(t => t.DashboardStyle == DashboardRenderer.LargeStyle);
+			?? items.FirstOrDefault(t => t.DashboardStyle == _settings.DashboardStyle)
+			?? items.First(t => t.DashboardStyle == DashboardRenderer.LargeStyle);
 
 		if (_settings.StartMinimized)
 			WindowState = WindowState.Minimized;

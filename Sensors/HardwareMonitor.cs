@@ -24,8 +24,8 @@ public sealed class HardwareMonitor : IDisposable
 
 		_cpu = _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.Cpu);
 		_gpu = _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuNvidia)
-		       ?? _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuAmd)
-		       ?? _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuIntel);
+			?? _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuAmd)
+			?? _computer.Hardware.FirstOrDefault(h => h.HardwareType == HardwareType.GpuIntel);
 	}
 
 	public bool CpuTemperatureAvailable { get; private set; }
@@ -149,10 +149,10 @@ public sealed class HardwareMonitor : IDisposable
 	private static double CpuTemperature(IHardware cpu)
 	{
 		return FindTemperature(cpu, "Core Average")
-		       ?? FindTemperature(cpu, "Core Max")
-		       ?? FindTemperature(cpu, "CPU Package")
-		       ?? FindTemperature(cpu, "Core")
-		       ?? double.NaN;
+			?? FindTemperature(cpu, "Core Max")
+			?? FindTemperature(cpu, "CPU Package")
+			?? FindTemperature(cpu, "Core")
+			?? double.NaN;
 	}
 
 	private static double? FindValue(IHardware hardware, SensorType type, string namePrefix)

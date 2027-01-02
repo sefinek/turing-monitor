@@ -97,7 +97,7 @@ public sealed class SensorHub : IDisposable
 			if (_hardware.CpuTemperatureSensorBlocked)
 			{
 				Logger.Info("A temperature sensor was found but reads 0 - likely blocked by Windows Memory Integrity "
-				            + "(Core Isolation) or another tool holding exclusive access (Ryzen Master, HWiNFO, Armoury Crate, MSI Center, etc.)");
+					+ "(Core Isolation) or another tool holding exclusive access (Ryzen Master, HWiNFO, Armoury Crate, MSI Center, etc.)");
 			}
 
 			string sensors = string.Join(" | ", _hardware.DescribeCpuSensors());

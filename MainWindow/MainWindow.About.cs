@@ -6,10 +6,12 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using LibreHardwareMonitor.Hardware;
+using NLog;
 using NuGet.Versioning;
 using TuringMonitor.Configuration;
 using TuringMonitor.Logging;
 using TuringMonitor.Platform;
+using YamlDotNet.Serialization;
 
 namespace TuringMonitor;
 
@@ -54,8 +56,8 @@ public partial class MainWindow
 			new("Architecture", $"{RuntimeInformation.ProcessArchitecture} app on {RuntimeInformation.OSArchitecture} system"),
 			new("Running as administrator", Environment.IsPrivilegedProcess ? "Yes" : "No"),
 			new("LibreHardwareMonitor", LibraryVersion(typeof(Computer))),
-			new("NLog", LibraryVersion(typeof(NLog.Logger))),
-			new("YamlDotNet", LibraryVersion(typeof(YamlDotNet.Serialization.Deserializer))),
+			new("NLog", LibraryVersion(typeof(Logger))),
+			new("YamlDotNet", LibraryVersion(typeof(Deserializer))),
 			new("NuGet.Versioning", LibraryVersion(typeof(NuGetVersion))),
 			new("Install folder", AppContext.BaseDirectory),
 			new("Data folder", SettingsStore.DataDirectory)
@@ -66,8 +68,8 @@ public partial class MainWindow
 	{
 		Assembly assembly = type.Assembly;
 		return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
-		       ?? assembly.GetName().Version?.ToString()
-		       ?? "unknown";
+			?? assembly.GetName().Version?.ToString()
+			?? "unknown";
 	}
 
 	private async void CheckForUpdatesIfEnabled()

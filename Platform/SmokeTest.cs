@@ -135,7 +135,7 @@ internal static class SmokeTest
 		{
 			try
 			{
-				ThemeConfig config = ThemeConfig.Load(name);
+				var config = ThemeConfig.Load(name);
 				if (drawn is null && ThemeEngine.GetCanvasSize(config) == (ScreenWidth, ScreenHeight)) drawn = config;
 			}
 			catch (Exception ex)

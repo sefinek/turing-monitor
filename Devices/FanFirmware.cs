@@ -16,9 +16,9 @@ public static class FanFirmware
 	public static SemanticVersion? TryParse(string line)
 	{
 		return line.StartsWith(Prefix, StringComparison.Ordinal)
-		       && SemanticVersion.TryParse(line[Prefix.Length..], out SemanticVersion? version)
-			? version
-			: null;
+			&& SemanticVersion.TryParse(line[Prefix.Length..], out SemanticVersion? version)
+				? version
+				: null;
 	}
 
 	public static string Format(SemanticVersion version)

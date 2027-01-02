@@ -13,7 +13,7 @@ public sealed class WifiConfigTests
 
 		Assert.IsNotNull(command);
 		Assert.AreEqual("", error);
-		WifiConfig? config = WifiConfig.TryParse($"WIFICFG {command["wificfg ".Length..]} connected 192.168.1.20");
+		var config = WifiConfig.TryParse($"WIFICFG {command["wificfg ".Length..]} connected 192.168.1.20");
 
 		Assert.IsNotNull(config);
 		Assert.AreEqual(new WifiConfig(ssid, password, WifiState.Connected, "192.168.1.20"), config);

@@ -39,7 +39,8 @@ public sealed record WifiConfig(string Ssid, string Password, WifiState State, s
 		int ssidBytes = Encoding.UTF8.GetByteCount(ssid);
 		int passwordBytes = Encoding.UTF8.GetByteCount(password);
 
-		error = ssidBytes is 0 or > MaxSsidBytes ? $"The network name must have 1 to {MaxSsidBytes} bytes."
+		error = ssidBytes is 0 or > MaxSsidBytes
+			? $"The network name must have 1 to {MaxSsidBytes} bytes."
 			: passwordBytes is > 0 and < MinPasswordBytes or > MaxPasswordBytes
 				? $"The password must have {MinPasswordBytes} to {MaxPasswordBytes} characters, or be empty for an open network."
 				: "";

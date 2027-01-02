@@ -8,7 +8,7 @@ public sealed class FanStatusTests
 	[TestMethod]
 	public void ReadsPwmAndRpmFromStateLine()
 	{
-		FanStatus? status = FanStatus.TryParse("STATE mode=auto pwm=95 cpu=86 gpu=41 rpm=1050,1470,0");
+		var status = FanStatus.TryParse("STATE mode=auto pwm=95 cpu=86 gpu=41 rpm=1050,1470,0");
 
 		Assert.IsNotNull(status);
 		Assert.AreEqual(95, status.PwmPercent);

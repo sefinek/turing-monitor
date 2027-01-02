@@ -36,8 +36,8 @@ public partial class MainWindow : Window
 		_settings = settings;
 
 		// The WMI query and the theme scan are slow and independent of the UI, so they run while the XAML loads.
-		Task<List<string>> portsTask = Task.Run(ListPorts);
-		Task<List<ThemeItem>> themesTask = Task.Run(ListThemeItems);
+		var portsTask = Task.Run(ListPorts);
+		var themesTask = Task.Run(ListThemeItems);
 
 		InitializeComponent();
 		AppLog.Debug($"Startup: window markup loaded in {timer.ElapsedMilliseconds} ms");

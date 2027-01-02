@@ -30,8 +30,8 @@ public sealed class TuringScreenRevA(string comPort = "AUTO", int displayWidth =
 		if (string.Equals(port, "AUTO", StringComparison.OrdinalIgnoreCase))
 		{
 			port = SerialPortLocator.AutoDetect()
-			       ?? throw new InvalidOperationException(
-				       "Display not found automatically. Select a COM port manually in the settings.");
+				?? throw new InvalidOperationException(
+					"Display not found automatically. Select a COM port manually in the settings.");
 		}
 
 		var serial = new SerialPort(port, 115200)

@@ -2,7 +2,8 @@ using System.Globalization;
 
 namespace TuringMonitor.Devices;
 
-public sealed record FanSample(DateTimeOffset Time, int? CpuTemp, int? GpuTemp, int? PwmPercent, IReadOnlyList<int?> Rpm,
+public sealed record FanSample(
+	DateTimeOffset Time, int? CpuTemp, int? GpuTemp, int? PwmPercent, IReadOnlyList<int?> Rpm,
 	int? ChipTemp, int? SignalDbm);
 
 // Rows of the controller history: "LOG 1766168000,67,42,58,600,780,930,48,-56", -1 marks an unknown value.
@@ -42,7 +43,7 @@ public static class FanHistory
 
 	private static FanSample? Create(DateTimeOffset time, string[] fields)
 	{
-		var values = new int?[FieldCount - 1];
+		int?[] values = new int?[FieldCount - 1];
 		for (int i = 1; i < fields.Length; i++)
 		{
 			if (fields[i] == "-1")
