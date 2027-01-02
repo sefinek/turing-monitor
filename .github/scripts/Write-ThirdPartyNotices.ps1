@@ -21,9 +21,7 @@ $LicensesFolderName = 'licenses'
 # Every folder in data\fonts that ships must be here: Name, License (SPDX id when it is one, else $null) and LicenseFile
 # (relative to the folder; $null when the font comes without one).
 $Fonts = @{
-	'digital'        = @{ Name = 'DIGITAL-7' }
-	'fusion-pixel'   = @{ Name = 'Fusion Pixel Font' }
-	'geforce'        = @{ Name = 'GeForce' }
+	'fusion-pixel'   = @{ Name = 'Fusion Pixel Font'; License = 'OFL-1.1'; LicenseFile = 'OFL.txt'; Url = 'https://github.com/TakWolf/fusion-pixel-font' }
 	'generale-mono'  = @{ Name = 'Generale Mono'; License = 'OFL-1.1'; LicenseFile = 'LICENSE.txt' }
 	'jetbrains-mono' = @{ Name = 'JetBrains Mono'; License = 'OFL-1.1'; LicenseFile = 'OFL.txt'; Url = 'https://github.com/JetBrains/JetBrainsMono' }
 	'racespace'      = @{ Name = 'Race Space'; LicenseFile = 'LICENSE.txt' }
@@ -142,8 +140,12 @@ if (Test-Path -LiteralPath $fontsDir) {
 if (Test-Path -LiteralPath (Join-Path $PublishDir 'data\themes')) {
 	$notices.Add('')
 	$notices.Add('Themes (data/themes)')
-	$notices.Add('  Taken from the turing-smart-screen-python project, whose repository is under GPL-3.0; some themes carry their own Credits.md.')
+	Copy-Item -LiteralPath (Join-Path $TextsDir 'GPL-3.0.txt') -Destination $licensesDir -Force
+	$notices.Add('  License: GPL-3.0')
+	$notices.Add('  Taken from the turing-smart-screen-python project; some themes carry their own Credits.md.')
+	$notices.Add('  Modified by Sefinek in 2027: Digital_CPU_0.96Inch, Example_0.96Inch_Clock, NVIDIA, Terminal (fonts), LandscapeModernDevice35 (time format).')
 	$notices.Add('  https://github.com/mathoudebine/turing-smart-screen-python')
+	$notices.Add("  Text: $LicensesFolderName/GPL-3.0.txt")
 }
 
 Set-Content -LiteralPath (Join-Path $PublishDir $NoticesFileName) -Value $notices -Encoding utf8NoBOM

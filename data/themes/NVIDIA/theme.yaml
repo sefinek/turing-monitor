@@ -22,7 +22,7 @@ static_text:
    WIDTH: 118
    HEIGHT: 28
    ANCHOR: mm
-   FONT: geforce/GeForce-Bold.ttf
+   FONT: roboto/Roboto-Bold.ttf
    FONT_SIZE: 22
    FONT_COLOR: 0, 0, 0
    BACKGROUND_COLOR: 125, 184, 55
@@ -39,7 +39,7 @@ STATS:
         WIDTH: 160
         HEIGHT: 64
         ANCHOR: lm
-        FONT: geforce/GeForce-Bold.ttf
+        FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 60
         FONT_COLOR: 125, 184, 55
         BACKGROUND_IMAGE: background.png
@@ -55,7 +55,7 @@ STATS:
         WIDTH: 160
         HEIGHT: 64
         ANCHOR: lm
-        FONT: geforce/GeForce-Bold.ttf
+        FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 60
         FONT_COLOR: 125, 184, 55
         BACKGROUND_IMAGE: background.png
@@ -68,7 +68,7 @@ STATS:
         WIDTH: 400
         HEIGHT: 150
         ANCHOR: lm
-        FONT: geforce/GeForce-Bold.ttf
+        FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 180
         FONT_COLOR: 255, 255, 255
         BACKGROUND_IMAGE: background.png
@@ -84,7 +84,7 @@ STATS:
         WIDTH: 117
         HEIGHT: 45
         ANCHOR: mm
-        FONT: geforce/GeForce-Bold.ttf
+        FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 40
         FONT_COLOR: 125, 184, 55
         BACKGROUND_IMAGE: background.png
@@ -100,7 +100,7 @@ STATS:
         WIDTH: 117
         HEIGHT: 45
         ANCHOR: mm
-        FONT: geforce/GeForce-Bold.ttf
+        FONT: roboto/Roboto-Bold.ttf
         FONT_SIZE: 40
         FONT_COLOR: 125, 184, 55
         BACKGROUND_IMAGE: background.png

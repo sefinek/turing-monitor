@@ -22,7 +22,7 @@ AppPublisher=Sefinek
 AppPublisherURL=https://sefinek.net
 AppSupportURL=https://github.com/sefinek/turing-monitor/issues
 AppUpdatesURL=https://github.com/sefinek/turing-monitor/releases
-AppCopyright=Copyright (C) 2026 Sefinek
+AppCopyright=Copyright (C) 2026-2027 Sefinek
 AppContact=contact@sefinek.net
 DefaultDirName={autopf}\{#AppName}
 DisableDirPage=no
@@ -47,7 +47,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=classic dark
 
-SetupIconFile={#RepoRoot}\app.ico
+SetupIconFile={#RepoRoot}\TuringMonitor\app.ico
 UninstallDisplayIcon={app}\{#AppExeName}
 UninstallDisplayName={#AppName}
 

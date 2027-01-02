@@ -45,7 +45,11 @@ Optionally, the app sends CPU and GPU temperatures to an ESP32 fan controller an
 The `data/themes` directory contains themes in the format used by the turing-smart-screen-python project. The selection list marks themes with a size other than 320×480 with a ⚠️ icon - those will render incorrectly on a `3.5"` screen.
 Some themes also use stat categories (e.g. `UPTIME`, `CUSTOM`, `WEATHER`, `PING`) that the current version of `ThemeEngine` doesn't support yet - the corresponding widgets will stay empty in that case.
 
-Some fonts from the repository (`SourceHanSansCN`, `GlowSansSC-Compressed`, `BoutiqueBitmap9x9`, `NotoColorEmoji`, `Cubic_11`, `misaki`) are not shipped, because no bundled theme uses them. If your own theme needs one, copy its folder from [`data/fonts`](data/fonts) into `data/fonts` next to the application.
+Dates and times follow the `FORMAT` of the theme (`short`, `medium`, `long`, `full` or a custom pattern) and the language selected in the settings.
+
+The `NotoColorEmoji` font is not shipped, because no bundled theme uses it. If your own theme needs it, copy its folder from [`data/fonts`](data/fonts) into `data/fonts` next to the application.
+
+Some fonts known from turing-smart-screen-python are not included: `digital` and `geforce` because their licenses do not allow it, and `SourceHanSansCN`, `GlowSansSC-Compressed`, `BoutiqueBitmap9x9`, `Cubic_11` and `misaki` because no bundled theme uses them. A theme that needs one of them falls back to a monospace font until you add it to `data/fonts` yourself.
 
 ## License
 Turing Monitor's source code is released under the [MIT License](LICENSE).

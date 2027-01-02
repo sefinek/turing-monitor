@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+1. Fixed text alignment in themes. Dates, clocks and readings were cut off or covered their labels in over a dozen themes.
+2. Themes now use their own date and time format, in the language selected in the settings. This also fixes clocks that did not fit on the screen.
+3. Dashboards now send only the changed parts of the image to the display.
+4. Unused graphics cards are no longer read.
+5. Removed the `digital` and `geforce` fonts because of their licenses. The four themes that used them now use Roboto.
+6. Added the missing license texts of the bundled themes and the Fusion Pixel font.
+
 ## 0.3.0
 
 1. Added support for my DIY laptop cooling pad. ESP32 firmware: https://github.com/sefinek/esp32-cooling-pad

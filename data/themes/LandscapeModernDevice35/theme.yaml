@@ -358,7 +358,7 @@ STATS:
         ANCHOR: lt
     HOUR:
       TEXT:
-        FORMAT: "HH:mm:ss zzz" # Shows the timezone too
+        FORMAT: "HH:mm:ss"
         SHOW: True
         X: 377
         Y: 10

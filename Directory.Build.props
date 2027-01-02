@@ -6,13 +6,13 @@
 
 		<Company>Sefinek</Company>
 		<Product>Turing Monitor</Product>
-		<Copyright>© 2026 Sefinek. MIT License.</Copyright>
+		<Copyright>© 2026-2027 Sefinek. MIT License.</Copyright>
 		<Authors>Sefinek</Authors>
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<RepositoryUrl>https://github.com/sefinek/turing-monitor</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 
-		<Version>0.3.0</Version>
+		<Version>0.3.1</Version>
 
 		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>

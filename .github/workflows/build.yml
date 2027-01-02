@@ -39,7 +39,7 @@ jobs:
           global-json-file: global.json
 
       - name: Build
-        run: dotnet build TuringMonitor.csproj -c Release -r ${{ matrix.rid }}
+        run: dotnet build TuringMonitor/TuringMonitor.csproj -c Release -r ${{ matrix.rid }}
 
       - name: Test
         if: matrix.rid == 'win-x64'
@@ -49,7 +49,7 @@ jobs:
         if: matrix.rid == 'win-x64' && github.event_name != 'pull_request'
         shell: pwsh
         run: |
-          $exe = Get-ChildItem bin/Release -Recurse -Filter 'Turing Monitor.exe' | Select-Object -First 1
+          $exe = Get-ChildItem TuringMonitor/bin/Release -Recurse -Filter 'Turing Monitor.exe' | Select-Object -First 1
           $process = Start-Process $exe.FullName -ArgumentList '--smoke-test' -PassThru
           if (-not $process.WaitForExit(240000)) { $process.Kill(); throw 'Smoke test timed out' }
           if ($process.ExitCode -ne 0) {

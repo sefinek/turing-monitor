@@ -5,6 +5,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\TuringMonitor.csproj" />
+		<ProjectReference Include="..\TuringMonitor\TuringMonitor.csproj" />
 	</ItemGroup>
 </Project>

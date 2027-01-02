@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net11.0-windows</TargetFramework>
+		<RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+		<RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+		<UseWPF>true</UseWPF>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+		<AssemblyName>Turing Monitor</AssemblyName>
+		<RootNamespace>TuringMonitor</RootNamespace>
+		<ApplicationManifest>app.manifest</ApplicationManifest>
+		<ApplicationIcon>app.ico</ApplicationIcon>
+
+		<Description>System monitor for Turing Smart Screen displays with dashboard and theme rendering.</Description>
+
+		<PackageProjectUrl>https://github.com/sefinek/turing-monitor</PackageProjectUrl>
+		<PackageTags>Turing;SmartScreen;Monitor;Hardware;Dashboard</PackageTags>
+
+		<!-- Lower memory: no background GC thread, and no PGO instrumentation overhead in a long-running tray app. -->
+		<ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+		<TieredPGO>false</TieredPGO>
+		<!-- Precompiled code shortens startup, which is otherwise all JIT. -->
+		<PublishReadyToRun>true</PublishReadyToRun>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="LibreHardwareMonitorLib" />
+		<PackageReference Include="NLog" />
+		<PackageReference Include="NuGet.Versioning" />
+		<PackageReference Include="System.IO.Ports" />
+		<PackageReference Include="System.Management" />
+		<PackageReference Include="YamlDotNet" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Not used by any bundled theme; it stays in the repository but is not shipped. -->
+		<UnusedFonts Include="..\data\fonts\NotoColorEmoji\**" />
+		<Content Include="..\data\**" Exclude="@(UnusedFonts);..\data\fonts\**\*_preview.png;..\data\**\*.xcf;..\data\**\*.svg;..\data\**\*.gs2;..\data\**\*.py" Link="data\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\LICENSE;..\README.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="NLog.config" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Include="app.ico" />
+	</ItemGroup>
+</Project>

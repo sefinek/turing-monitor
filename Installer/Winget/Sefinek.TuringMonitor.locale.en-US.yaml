@@ -11,7 +11,7 @@ PackageName: Turing Monitor
 PackageUrl: https://github.com/sefinek/turing-monitor
 License: MIT
 LicenseUrl: https://github.com/sefinek/turing-monitor/blob/main/LICENSE
-Copyright: Copyright © 2026 Sefinek
+Copyright: Copyright © 2026-2027 Sefinek
 ShortDescription: System monitor for Turing Smart Screen 3.5" (Rev A) USB displays.
 Description: |-
   Requires a Turing Smart Screen 3.5" (Rev A) connected via USB; other hardware variants are not supported.
